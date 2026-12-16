@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nahid TikTok</title>
+<style>
+body {
+  margin: 0;
+  background: #090912;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+header {
+  padding: 25px;
+  font-size: 28px;
+  font-weight: bold;
+  color: #ff2871;
+}
+video {
+  width: 100%;
+  max-height: 65vh;
+}
+button {
+  background: #ff2871;
+  color: white;
+  border: 0;
+  padding: 14px;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+<header>👑 Nahid TikTok</header>
+<h3>তোমার ভিডিও শেয়ার করো ❤️</h3>
+<input type="file" id="file" accept="video/*">
+<br><br>
+<video id="player" controls></video>
+<script>
+document.getElementById('file').onchange = function() {
+  document.getElementById('player').src =
+  URL.createObjectURL(this.files[0]);
+};
+</script>
+</body>
+</html>
