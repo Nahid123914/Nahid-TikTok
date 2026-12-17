@@ -8,137 +8,88 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080810;color:white;font-family:Arial,sans-serif}
-header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#11111d;position:sticky;top:0;z-index:5}
-.logo{font-size:22px;font-weight:bold;color:#ff2871}
-main{max-width:500px;margin:auto;padding-bottom:75px}
-.feed{padding:12px}
-.post{background:#171725;border-radius:15px;margin-bottom:18px;overflow:hidden}
-.user{padding:13px;font-weight:bold}
-video{width:100%;max-height:65vh;background:#000;display:block}
-.actions{display:flex;justify-content:space-around;padding:13px}
-button{border:0;border-radius:10px;padding:11px 15px;background:#ff2871;color:white;font-weight:bold;cursor:pointer}
+header{padding:18px;text-align:center;background:#11111d;border-bottom:2px solid #fe2c55}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+.logo span:first-child{color:#25f4ee}
+.logo span:last-child{color:#fe2c55}
+main{max-width:500px;margin:auto;padding-bottom:80px}
+.post,.upload{background:#171725;border-radius:15px;margin:15px;padding:15px}
+.welcome{text-align:center;padding:35px 10px;background:#202033;border-radius:12px}
+video{width:100%;max-height:65vh;background:#000}
+button{border:0;border-radius:10px;padding:12px;background:#fe2c55;color:white;font-weight:bold}
+.actions{display:flex;justify-content:space-around;padding:15px 0}
 .actions button{background:#29293a}
-.caption{padding:0 14px 14px}
-.upload{padding:15px;background:#171725;margin:12px;border-radius:15px}
-input,textarea{width:100%;padding:12px;margin:8px 0;background:#29293a;color:white;border:1px solid #555;border-radius:9px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:13px;z-index:5}
-nav button{background:transparent;font-size:13px;padding:7px}
-#profile{padding:20px;text-align:center}
+input,textarea{width:100%;padding:12px;margin:10px 0;background:#29293a;color:white;border:1px solid #555;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:12px}
+nav button{background:transparent}
 .hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">👑 NAHID TIKTOK</div>
-<div>🔍</div>
+<div class="logo">👑 <span>NAHID</span> <span>TIKTOK</span> ▶</div>
+<div>Create • Watch • Share ❤️</div>
 </header>
-
 <main>
-<section id="home" class="feed">
+<section id="home">
 <div class="post">
-<div class="user">👑 Nahid Official</div>
-<div style="padding:35px;text-align:center;background:#202033">
-<h2>স্বাগতম Nahid TikTok-এ ❤️</h2>
+<div class="welcome">
+<h2>👑 স্বাগতম Nahid TikTok-এ ❤️</h2>
 <p>তোমার ভিডিও আপলোড করে শুরু করো!</p>
 </div>
-<div class="actions">
-<button onclick="like(this)">❤️ 0</button>
-<button onclick="comment()">💬 Comment</button>
-<button onclick="share()">↗ Share</button>
-</div>
-<div class="caption">Nahid TikTok — তোমার নিজের ভিডিও প্ল্যাটফর্ম।</div>
 </div>
 </section>
-
 <section id="upload" class="hidden">
 <div class="upload">
 <h2>🎬 ভিডিও আপলোড</h2>
 <input type="file" id="videoFile" accept="video/*">
-<textarea id="caption" placeholder="ভিডিও সম্পর্কে কিছু লেখো..."></textarea>
+<textarea id="caption" placeholder="ভিডিও সম্পর্কে কিছু লেখো"></textarea>
 <button onclick="uploadVideo()">ভিডিও পোস্ট করো</button>
 </div>
 </section>
-
 <section id="profile" class="hidden">
+<div class="post" style="text-align:center">
 <h2>👑 Nahid Official</h2>
 <p>আমার ভিডিও জগৎ ❤️</p>
 <p id="count">0 টি ভিডিও</p>
+</div>
 </section>
 </main>
-
 <nav>
 <button onclick="show('home')">🏠 Home</button>
 <button onclick="show('upload')">➕ Upload</button>
 <button onclick="show('profile')">👤 Profile</button>
 </nav>
-
 <script>
 let videoCount=0;
-
 function show(page){
 ['home','upload','profile'].forEach(id=>{
 document.getElementById(id).classList.toggle('hidden',id!==page);
 });
 }
-
-function like(btn){
-let liked=btn.dataset.liked==='yes';
-let count=Number(btn.dataset.count||0);
-count+=liked?-1:1;
-btn.dataset.count=count;
-btn.dataset.liked=liked?'no':'yes';
-btn.innerText='❤️ '+count;
-}
-
-function comment(){
-let text=prompt('তোমার কমেন্ট লেখো');
-if(text) alert('কমেন্ট: '+text);
-}
-
-function share(){
-if(navigator.share){
-navigator.share({title:'Nahid TikTok',text:'আমার ভিডিও দেখো!'});
-}else{
-alert('তোমার অ্যাপের লিংক পরে শেয়ার করতে পারবে।');
-}
-}
-
 function uploadVideo(){
 let file=document.getElementById('videoFile').files[0];
 let caption=document.getElementById('caption').value;
-
-if(!file){
-alert('আগে একটি ভিডিও নির্বাচন করো');
-return;
-}
-if(!file.type.startsWith('video/')){
-alert('ভিডিও ফাইল নির্বাচন করো');
-return;
-}
-
-let url=URL.createObjectURL(file);
+if(!file){alert('আগে একটি ভিডিও নির্বাচন করো');return;}
+if(!file.type.startsWith('video/')){alert('ভিডিও নির্বাচন করো');return;}
 let post=document.createElement('div');
 post.className='post';
-post.innerHTML=`
-<div class="user">👑 Nahid Official</div>
-<video controls playsinline></video>
-<div class="actions">
-<button onclick="like(this)">❤️ 0</button>
-<button onclick="comment()">💬 Comment</button>
-<button onclick="share()">↗ Share</button>
-</div>
-<div class="caption"></div>`;
-post.querySelector('video').src=url;
-post.querySelector('.caption').textContent=caption;
+let video=document.createElement('video');
+video.controls=true;
+video.playsInline=true;
+video.src=URL.createObjectURL(file);
+let text=document.createElement('p');
+text.textContent=caption;
+post.appendChild(video);
+post.appendChild(text);
 document.getElementById('home').prepend(post);
-
 videoCount++;
 document.getElementById('count').innerText=videoCount+' টি ভিডিও';
 document.getElementById('videoFile').value='';
 document.getElementById('caption').value='';
 show('home');
-alert('ভিডিও এই ডিভাইসে যোগ হয়েছে!');
+alert('ভিডিও যোগ হয়েছে!');
 }
 </script>
 </body>
-  </html>ntByIIdIds
+  </html>
