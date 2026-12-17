@@ -10,17 +10,23 @@ body{margin:0;background:#080810;color:white;font-family:Arial,sans-serif}
 header{padding:16px;text-align:center;background:#11111d;border-bottom:2px solid #fe2c55}
 .logo{font-size:25px;font-weight:900}
 main{max-width:500px;margin:auto;padding-bottom:85px}
-.post,.upload{background:#171725;border-radius:14px;margin:14px;padding:14px}
+.post,.upload,.panel{background:#171725;border-radius:14px;margin:14px;padding:14px}
 video{width:100%;max-height:65vh;background:#000;border-radius:10px}
 button{border:0;border-radius:9px;padding:11px;background:#fe2c55;color:white;font-weight:bold;margin:3px}
+button:disabled{opacity:.5}
 .actions{display:flex;justify-content:space-around;flex-wrap:wrap;margin-top:10px}
 .actions button{background:#29293a}
-input,textarea{width:100%;padding:12px;margin:10px 0;background:#29293a;color:white;border:1px solid #555;border-radius:9px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:10px}
+input,textarea{width:100%;padding:12px;margin:8px 0;background:#29293a;color:white;border:1px solid #555;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:10px;z-index:5}
 nav button{background:transparent}
-.hidden{display:none}
+.hidden{display:none!important}
 .small{color:#bbb;font-size:13px}
 .comment{background:#29293a;padding:8px;border-radius:8px;margin:5px 0}
+.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#333}
+.userrow{display:flex;align-items:center;gap:12px;background:#29293a;padding:10px;border-radius:10px;margin:8px 0}
+.userrow .avatar{width:48px;height:48px}
+.userrow .info{flex:1;min-width:0}
+.msg{padding:10px;color:#25f4ee;font-size:14px}
 </style>
 </head>
 <body>
@@ -42,16 +48,47 @@ nav button{background:transparent}
  <div class="upload">
   <h2>🎬 ভিডিও আপলোড</h2>
   <input type="file" id="videoFile" accept="video/*">
-  <button onclick="uploadVideo()">ভিডিও পোস্ট করুন</button>
+  <button id="uploadBtn" onclick="uploadVideo()">ভিডিও পোস্ট করুন</button>
   <p class="small">সর্বোচ্চ ৫০ MB ভিডিও দিন।</p>
+  <p id="uploadMsg" class="msg"></p>
  </div>
 </section>
 
 <section id="profile" class="hidden">
- <div class="post" style="text-align:center">
-  <h2>👑 Nahid Official</h2>
-  <p>আমার ভিডিও জগৎ ❤️</p>
-  <p id="count">০ টি ভিডিও</p>
+ <div class="panel" style="text-align:center">
+  <img id="myAvatar" class="avatar" alt="Profile photo">
+  <h2 id="myName">আমার প্রোফাইল</h2>
+  <p id="myEmail" class="small"></p>
+  <p id="myStats">লোড হচ্ছে...</p>
+  <div id="authButtons">
+   <button onclick="showAuth('login')">লগইন</button>
+   <button onclick="showAuth('signup')">নতুন অ্যাকাউন্ট</button>
+  </div>
+  <button id="logoutBtn" class="hidden" onclick="logout()">লগআউট</button>
+ </div>
+
+ <div id="authPanel" class="panel hidden">
+  <h3 id="authTitle">অ্যাকাউন্ট</h3>
+  <input id="authName" placeholder="আপনার নাম" class="hidden">
+  <input id="authEmail" type="email" placeholder="ইমেইল">
+  <input id="authPassword" type="password" placeholder="পাসওয়ার্ড">
+  <button id="authSubmit" onclick="submitAuth()">চালিয়ে যান</button>
+  <button onclick="hideAuth()" style="background:#444">বন্ধ করুন</button>
+  <p id="authMsg" class="msg"></p>
+ </div>
+
+ <div id="editPanel" class="panel hidden">
+  <h3>✏️ প্রোফাইল পরিবর্তন</h3>
+  <input id="editName" placeholder="নতুন নাম">
+  <label>প্রোফাইল ছবি নির্বাচন করুন</label>
+  <input id="avatarFile" type="file" accept="image/*">
+  <button onclick="saveProfile()">পরিবর্তন সংরক্ষণ</button>
+  <p id="editMsg" class="msg"></p>
+ </div>
+
+ <div id="peoplePanel" class="panel hidden">
+  <h3>👥 অন্যান্য ব্যবহারকারী</h3>
+  <div id="peopleList">লোড হচ্ছে...</div>
  </div>
 </section>
 </main>
@@ -66,231 +103,384 @@ nav button{background:transparent}
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const supabase = createClient(
+const supabase=createClient(
  'https://annhegcxjztehdalnqlx.supabase.co',
  'sb_publishable_03lPaSW_N94tH1_Y-gycSQ_aYvbabTT'
 );
 
-const clientId = localStorage.getItem('nahid_client_id') ||
- crypto.randomUUID();
-localStorage.setItem('nahid_client_id', clientId);
+let currentUser=null;
+let myProfile=null;
+let authMode='login';
 
-window.show = function(page){
+const $=id=>document.getElementById(id);
+const fallbackAvatar='https://placehold.co/100x100/29293a/ffffff?text=User';
+
+window.show=function(page){
  ['home','upload','profile'].forEach(id=>{
-  document.getElementById(id).classList.toggle('hidden',id!==page);
+  $(id).classList.toggle('hidden',id!==page);
  });
+ if(page==='profile') loadProfile();
 };
 
+window.showAuth=function(mode){
+ authMode=mode;
+ $('authPanel').classList.remove('hidden');
+ $('authTitle').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট তৈরি':'লগইন করুন';
+ $('authName').classList.toggle('hidden',mode!=='signup');
+ $('authSubmit').textContent=mode==='signup'?'অ্যাকাউন্ট তৈরি করুন':'লগইন';
+ $('authMsg').textContent='';
+};
+
+window.hideAuth=function(){
+ $('authPanel').classList.add('hidden');
+};
+
+window.submitAuth=async function(){
+ const email=$('authEmail').value.trim();
+ const password=$('authPassword').value;
+ const username=$('authName').value.trim();
+
+ if(!email||!password){alert('ইমেইল ও পাসওয়ার্ড দিন');return;}
+ if(password.length<6){alert('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন');return;}
+ if(authMode==='signup'&&!username){alert('আপনার নাম লিখুন');return;}
+
+ $('authSubmit').disabled=true;
+ $('authMsg').textContent='অপেক্ষা করুন...';
+
+ try{
+  if(authMode==='signup'){
+   const {data,error}=await supabase.auth.signUp({
+    email,password,
+    options:{data:{username}}
+   });
+   if(error)throw error;
+   if(data.session){
+    await ensureProfile(username);
+    hideAuth();
+    await loadProfile();
+    alert('অ্যাকাউন্ট তৈরি হয়েছে!');
+   }else{
+    $('authMsg').textContent='অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে তারপর লগইন করুন।';
+   }
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   hideAuth();
+   await loadProfile();
+   alert('লগইন সফল হয়েছে!');
+  }
+ }catch(e){
+  $('authMsg').textContent='সমস্যা: '+e.message;
+ }finally{
+  $('authSubmit').disabled=false;
+ }
+};
+
+async function ensureProfile(preferredName){
+ if(!currentUser)return;
+ const {data,error}=await supabase.from('profiles')
+  .select('*').eq('id',currentUser.id).maybeSingle();
+ if(error)throw error;
+ if(data){myProfile=data;return;}
+ let name=preferredName||currentUser.user_metadata?.username||
+  currentUser.email.split('@')[0];
+ const {data:created,error:createError}=await supabase
+  .from('profiles')
+  .insert({id:currentUser.id,username:name})
+  .select().single();
+ if(createError)throw createError;
+ myProfile=created;
+}
+
+async function loadProfile(){
+ const {data}=await supabase.auth.getUser();
+ currentUser=data.user;
+ const logged=!!currentUser;
+
+ $('authButtons').classList.toggle('hidden',logged);
+ $('logoutBtn').classList.toggle('hidden',!logged);
+ $('editPanel').classList.toggle('hidden',!logged);
+ $('peoplePanel').classList.toggle('hidden',!logged);
+
+ if(!logged){
+  myProfile=null;
+  $('myName').textContent='আমার প্রোফাইল';
+  $('myEmail').textContent='লগইন করলে প্রোফাইল দেখতে পাবেন';
+  $('myAvatar').src=fallbackAvatar;
+  $('myStats').textContent='';
+  return;
+ }
+
+ try{
+  await ensureProfile();
+  $('myName').textContent=myProfile.username;
+  $('myEmail').textContent=currentUser.email;
+  $('myAvatar').src=myProfile.avatar_url||fallbackAvatar;
+  $('editName').value=myProfile.username;
+  await loadMyStats();
+  await loadPeople();
+ }catch(e){
+  $('myStats').textContent='প্রোফাইল লোড হয়নি: '+e.message;
+ }
+}
+
+async function loadMyStats(){
+ const {count}=await supabase.from('follows')
+  .select('*',{count:'exact',head:true})
+  .eq('following_id',currentUser.id);
+ const {count:following}=await supabase.from('follows')
+  .select('*',{count:'exact',head:true})
+  .eq('follower_id',currentUser.id);
+ $('myStats').textContent='অনুসারী: '+(count||0)+' • অনুসরণ: '+(following||0);
+}
+
+window.saveProfile=async function(){
+ if(!currentUser)return alert('আগে লগইন করুন');
+ const username=$('editName').value.trim();
+ if(!username)return alert('নাম লিখুন');
+ $('editMsg').textContent='সংরক্ষণ হচ্ছে...';
+
+ try{
+  let avatar_url=myProfile.avatar_url;
+  const file=$('avatarFile').files[0];
+  if(file){
+   if(!file.type.startsWith('image/'))throw new Error('ছবির ফাইল নির্বাচন করুন');
+   if(file.size>5*1024*1024)throw new Error('ছবি ৫ MB-এর কম হতে হবে');
+   const path=currentUser.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const {error}=await supabase.storage.from('profile-photos').upload(path,file);
+   if(error)throw error;
+   avatar_url=supabase.storage.from('profile-photos').getPublicUrl(path).data.publicUrl;
+  }
+
+  const {data,error}=await supabase.from('profiles')
+   .update({username,avatar_url})
+   .eq('id',currentUser.id).select().single();
+  if(error)throw error;
+  myProfile=data;
+  $('avatarFile').value='';
+  $('editMsg').textContent='প্রোফাইল আপডেট হয়েছে ❤️';
+  await loadProfile();
+ }catch(e){
+  $('editMsg').textContent='সমস্যা: '+e.message;
+ }
+};
+
+window.logout=async function(){
+ const {error}=await supabase.auth.signOut();
+ if(error){alert(error.message);return;}
+ currentUser=null;myProfile=null;
+ await loadProfile();
+ alert('লগআউট হয়েছে');
+};
+
+async function loadPeople(){
+ const list=$('peopleList');
+ list.textContent='লোড হচ্ছে...';
+ const {data:people,error}=await supabase.from('profiles')
+  .select('id,username,avatar_url')
+  .neq('id',currentUser.id)
+  .limit(50);
+ if(error){list.textContent=error.message;return;}
+ if(!people.length){list.textContent='এখনো অন্য কোনো ব্যবহারকারী নেই।';return;}
+
+ const {data:follows}=await supabase.from('follows')
+  .select('following_id').eq('follower_id',currentUser.id);
+ const followed=new Set((follows||[]).map(x=>x.following_id));
+ list.innerHTML='';
+
+ people.forEach(person=>{
+  const row=document.createElement('div');
+  row.className='userrow';
+  const img=document.createElement('img');
+  img.className='avatar';
+  img.src=person.avatar_url||fallbackAvatar;
+  const info=document.createElement('div');
+  info.className='info';
+  const name=document.createElement('b');
+  name.textContent=person.username;
+  info.append(name);
+  const btn=document.createElement('button');
+  btn.textContent=followed.has(person.id)?'Following':'Follow';
+  btn.style.background=followed.has(person.id)?'#444':'#fe2c55';
+  btn.onclick=()=>toggleFollow(person.id,btn);
+  row.append(img,info,btn);
+  list.append(row);
+ });
+}
+
+async function toggleFollow(id,button){
+ if(!currentUser)return;
+ button.disabled=true;
+ try{
+  const {data,error}=await supabase.from('follows')
+   .select('id').eq('follower_id',currentUser.id)
+   .eq('following_id',id).maybeSingle();
+  if(error)throw error;
+  if(data){
+   const result=await supabase.from('follows').delete().eq('id',data.id);
+   if(result.error)throw result.error;
+   button.textContent='Follow';
+   button.style.background='#fe2c55';
+  }else{
+   const result=await supabase.from('follows').insert({
+    follower_id:currentUser.id,following_id:id
+   });
+   if(result.error)throw result.error;
+   button.textContent='Following';
+   button.style.background='#444';
+  }
+  await loadMyStats();
+ }catch(e){alert('Follow করা যায়নি: '+e.message);}
+ finally{button.disabled=false;}
+}
+
 async function loadVideos(){
- const feed=document.getElementById('feed');
+ const feed=$('feed');
  feed.textContent='ভিডিও লোড হচ্ছে...';
-
- const {data,error}=await supabase
-  .from('videos')
-  .select('id,user_name,video_url')
-  .order('id',{ascending:false});
-
- if(error){
-  feed.textContent='ভিডিও লোড হয়নি: '+error.message;
-  return;
- }
-
+ const {data,error}=await supabase.from('videos')
+  .select('id,user_name,video_url').order('id',{ascending:false});
+ if(error){feed.textContent='ভিডিও লোড হয়নি: '+error.message;return;}
  feed.innerHTML='';
- document.getElementById('count').textContent=
-  data.length+' টি ভিডিও';
-
- if(!data.length){
-  feed.textContent='এখনো কোনো ভিডিও আপলোড হয়নি।';
-  return;
- }
+ if(!data.length){feed.textContent='এখনো কোনো ভিডিও আপলোড হয়নি।';return;}
 
  data.forEach(v=>{
   const post=document.createElement('div');
   post.className='post';
   post.id='video-'+v.id;
-
   const name=document.createElement('b');
   name.textContent='👑 '+(v.user_name||'Nahid Official');
-
   const video=document.createElement('video');
-  video.src=v.video_url;
-  video.controls=true;
-  video.playsInline=true;
-  video.preload='metadata';
-
+  video.src=v.video_url;video.controls=true;
+  video.playsInline=true;video.preload='metadata';
   const actions=document.createElement('div');
   actions.className='actions';
-
   const like=document.createElement('button');
   like.textContent='❤️ লাইক';
   like.onclick=()=>toggleLike(v.id,like);
-
   const comment=document.createElement('button');
   comment.textContent='💬 কমেন্ট';
   comment.onclick=()=>addComment(v.id);
-
   const share=document.createElement('button');
   share.textContent='↗️ শেয়ার';
   share.onclick=()=>shareVideo(v.id);
-
   const copy=document.createElement('button');
   copy.textContent='🔗 লিংক কপি';
   copy.onclick=()=>copyLink(v.id);
-
   const comments=document.createElement('div');
   comments.id='comments-'+v.id;
-
   actions.append(like,comment,share,copy);
   post.append(name,video,actions,comments);
   feed.append(post);
-
   updateLikeCount(v.id,like);
   loadComments(v.id);
  });
-
  const target=new URLSearchParams(location.search).get('video');
- if(target){
-  setTimeout(()=>{
-   document.getElementById('video-'+target)?.scrollIntoView();
-  },500);
- }
+ if(target)setTimeout(()=> $('video-'+target)?.scrollIntoView(),500);
 }
 
 async function updateLikeCount(id,button){
- const {count,error}=await supabase
-  .from('video_likes')
-  .select('*',{count:'exact',head:true})
-  .eq('video_id',id);
-
- if(!error) button.textContent='❤️ লাইক ('+(count||0)+')';
+ const {count,error}=await supabase.from('video_likes')
+  .select('*',{count:'exact',head:true}).eq('video_id',id);
+ if(!error)button.textContent='❤️ লাইক ('+(count||0)+')';
 }
 
 async function toggleLike(id,button){
- const {data,error}=await supabase
-  .from('video_likes')
-  .select('id')
-  .eq('video_id',id)
-  .eq('client_id',clientId)
-  .maybeSingle();
-
- if(error){alert('লাইক করা যায়নি: '+error.message);return;}
-
+ const {data,error}=await supabase.from('video_likes')
+  .select('id').eq('video_id',id).eq('client_id',getClientId()).maybeSingle();
+ if(error){alert(error.message);return;}
  if(data){
-  const result=await supabase.from('video_likes')
-   .delete().eq('id',data.id);
-  if(result.error){alert(result.error.message);return;}
+  const r=await supabase.from('video_likes').delete().eq('id',data.id);
+  if(r.error){alert(r.error.message);return;}
  }else{
-  const result=await supabase.from('video_likes')
-   .insert({video_id:id,client_id:clientId});
-  if(result.error){alert('লাইক করা যায়নি: '+result.error.message);return;}
+  const r=await supabase.from('video_likes').insert({
+   video_id:id,client_id:getClientId()
+  });
+  if(r.error){alert(r.error.message);return;}
  }
  updateLikeCount(id,button);
 }
 
+function getClientId(){
+ let id=localStorage.getItem('nahid_client_id');
+ if(!id){id=crypto.randomUUID();localStorage.setItem('nahid_client_id',id);}
+ return id;
+}
+
 async function addComment(id){
  const message=prompt('আপনার কমেন্ট লিখুন:');
- if(!message || !message.trim()) return;
-
+ if(!message||!message.trim())return;
  const {error}=await supabase.from('video_comments').insert({
-  video_id:id,
-  user_name:'Nahid User',
+  video_id:id,user_name:myProfile?.username||'Nahid User',
   comment:message.trim()
  });
-
- if(error){alert('কমেন্ট করা যায়নি: '+error.message);return;}
+ if(error){alert(error.message);return;}
  loadComments(id);
 }
 
 async function loadComments(id){
- const box=document.getElementById('comments-'+id);
+ const box=$('comments-'+id);
  if(!box)return;
-
- const {data,error}=await supabase
-  .from('video_comments')
-  .select('user_name,comment')
-  .eq('video_id',id)
-  .order('id',{ascending:false});
-
+ const {data,error}=await supabase.from('video_comments')
+  .select('user_name,comment').eq('video_id',id).order('id',{ascending:false});
  if(error){box.textContent='কমেন্ট লোড হয়নি';return;}
-
  box.innerHTML='';
  (data||[]).forEach(c=>{
-  const item=document.createElement('div');
-  item.className='comment';
-  const name=document.createElement('b');
-  name.textContent=(c.user_name||'User')+': ';
-  const message=document.createElement('span');
-  message.textContent=c.comment;
-  item.append(name,message);
-  box.append(item);
+  const item=document.createElement('div');item.className='comment';
+  const name=document.createElement('b');name.textContent=(c.user_name||'User')+': ';
+  const msg=document.createElement('span');msg.textContent=c.comment;
+  item.append(name,msg);box.append(item);
  });
 }
 
 function videoLink(id){
  const url=new URL(location.href);
- url.search='';
- url.searchParams.set('video',id);
+ url.search='';url.searchParams.set('video',id);
  return url.toString();
 }
-
 async function copyLink(id){
- try{
-  await navigator.clipboard.writeText(videoLink(id));
-  alert('ভিডিও লিংক কপি হয়েছে!');
- }catch(e){
-  prompt('এই লিংকটি কপি করুন:',videoLink(id));
- }
+ try{await navigator.clipboard.writeText(videoLink(id));alert('লিংক কপি হয়েছে!');}
+ catch(e){prompt('লিংক কপি করুন:',videoLink(id));}
 }
-
 async function shareVideo(id){
  const url=videoLink(id);
  if(navigator.share){
-  try{await navigator.share({title:'Nahid TikTok',url});}
-  catch(e){}
- }else{
-  copyLink(id);
- }
+  try{await navigator.share({title:'Nahid TikTok',url});}catch(e){}
+ }else copyLink(id);
 }
 
 window.uploadVideo=async function(){
- const file=document.getElementById('videoFile').files[0];
- if(!file){alert('আগে ভিডিও নির্বাচন করুন');return;}
- if(!file.type.startsWith('video/')){alert('ভিডিও ফাইল নির্বাচন করুন');return;}
- if(file.size>50*1024*1024){alert('ভিডিও ৫০ MB-এর কম হতে হবে');return;}
+ const file=$('videoFile').files[0];
+ if(!file)return alert('আগে ভিডিও নির্বাচন করুন');
+ if(!file.type.startsWith('video/'))return alert('ভিডিও ফাইল দিন');
+ if(file.size>50*1024*1024)return alert('ভিডিও ৫০ MB-এর কম হতে হবে');
 
- const button=document.querySelector('#upload button');
- button.disabled=true;
- button.textContent='আপলোড হচ্ছে...';
-
+ const button=$('uploadBtn');
+ button.disabled=true;button.textContent='আপলোড হচ্ছে...';
  try{
   const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const {error:uploadError}=await supabase.storage
-   .from('videos').upload(path,file);
-
-  if(uploadError) throw uploadError;
-
-  const {data}=supabase.storage.from('videos').getPublicUrl(path);
-
-  const {error:insertError}=await supabase.from('videos').insert({
-   user_name:'Nahid Official',
-   video_url:data.publicUrl
+  const {error:upError}=await supabase.storage.from('videos').upload(path,file);
+  if(upError)throw upError;
+  const url=supabase.storage.from('videos').getPublicUrl(path).data.publicUrl;
+  const {error}=await supabase.from('videos').insert({
+   user_name:myProfile?.username||'Nahid Official',video_url:url
   });
-
-  if(insertError) throw insertError;
-
-  document.getElementById('videoFile').value='';
-  alert('ভিডিও আপলোড হয়েছে! ❤️');
-  show('home');
-  await loadVideos();
- }catch(e){
-  alert('আপলোড হয়নি: '+e.message);
- }finally{
-  button.disabled=false;
-  button.textContent='ভিডিও পোস্ট করুন';
- }
+  if(error)throw error;
+  $('videoFile').value='';
+  $('uploadMsg').textContent='ভিডিও আপলোড হয়েছে ❤️';
+  show('home');await loadVideos();
+ }catch(e){alert('আপলোড হয়নি: '+e.message);}
+ finally{button.disabled=false;button.textContent='ভিডিও পোস্ট করুন';}
 };
 
-loadVideos();
+supabase.auth.onAuthStateChange((event,session)=>{
+ currentUser=session?.user||null;
+ setTimeout(()=>loadProfile(),0);
+});
+
+const {data:sessionData}=await supabase.auth.getSession();
+currentUser=sessionData.session?.user||null;
+await loadProfile();
+await loadVideos();
 </script>
 </body>
 </html>
