@@ -6,46 +6,21 @@
 <title>Nahid TikTok</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080810;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:16px;text-align:center;
- background:#11111d;border-bottom:2px solid #fe2c55;
- position:sticky;top:0;z-index:5;
-}
-.logo{font-size:27px;font-weight:900}
+body{margin:0;background:#080810;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:18px;background:#11111d;border-bottom:2px solid #fe2c55}
+.logo{font-size:28px;font-weight:900}
 .logo span:first-child{color:#25f4ee}
 .logo span:last-child{color:#fe2c55}
 main{max-width:500px;margin:auto;padding-bottom:85px}
-.post,.upload,.profile{
- background:#171725;border-radius:14px;
- margin:15px;padding:15px;
-}
-.welcome{
- text-align:center;padding:35px 10px;
- background:#202033;border-radius:12px;
-}
-video{width:100%;max-height:65vh;background:#000}
-button{
- border:0;border-radius:10px;padding:12px;
- background:#fe2c55;color:white;font-weight:bold;
-}
-.actions{display:flex;justify-content:space-around;margin-top:12px}
-input,textarea{
- width:100%;padding:12px;margin:10px 0;
- background:#29293a;color:white;
- border:1px solid #555;border-radius:9px;
-}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- background:#11111d;display:flex;
- justify-content:space-around;padding:12px;
- z-index:10;
-}
+.post,.upload{background:#171725;border-radius:14px;margin:15px;padding:15px}
+.welcome{text-align:center;padding:30px 10px;background:#202033;border-radius:12px}
+video{width:100%;max-height:65vh;background:black}
+button{border:0;border-radius:10px;padding:13px;background:#fe2c55;color:white;font-weight:bold}
+input{width:100%;padding:12px;margin:12px 0;background:#29293a;color:white;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:12px}
 nav button{background:transparent}
 .hidden{display:none}
+#status{text-align:center;padding:10px;color:#25f4ee}
 </style>
 </head>
 <body>
@@ -56,11 +31,9 @@ nav button{background:transparent}
 
 <main>
 <section id="home">
- <div class="post">
-  <div class="welcome">
-   <h2>👑 স্বাগতম Nahid TikTok-এ ❤️</h2>
-   <p>তোমার ভিডিও আপলোড করে শুরু করো!</p>
-  </div>
+ <div class="post welcome">
+  <h2>👑 স্বাগতম Nahid TikTok-এ ❤️</h2>
+  <p>ভিডিও দেখুন এবং শেয়ার করুন!</p>
  </div>
  <div id="feed"></div>
 </section>
@@ -69,16 +42,16 @@ nav button{background:transparent}
  <div class="upload">
   <h2>🎬 ভিডিও আপলোড</h2>
   <input type="file" id="videoFile" accept="video/*">
-  <textarea id="caption" placeholder="ভিডিও সম্পর্কে কিছু লেখো"></textarea>
-  <button onclick="uploadVideo()">ভিডিও পোস্ট করো</button>
+  <button id="uploadBtn" onclick="uploadVideo()">ভিডিও পোস্ট করুন</button>
+  <p id="status"></p>
  </div>
 </section>
 
 <section id="profile" class="hidden">
- <div class="profile" style="text-align:center">
+ <div class="post" style="text-align:center">
   <h2>👑 Nahid Official</h2>
   <p>আমার ভিডিও জগৎ ❤️</p>
-  <p id="count">0 টি ভিডিও</p>
+  <p id="count">ভিডিও: ০</p>
  </div>
 </section>
 </main>
@@ -89,65 +62,117 @@ nav button{background:transparent}
  <button onclick="show('profile')">👤 Profile</button>
 </nav>
 
-<script>
-let videoCount=0;
+<script type="module">
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
 
-function show(page){
+const SUPABASE_URL =
+'https://annhegcxjztehdalnqlx.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_03lPaSW_N94tH1_Y-gycSQ_aYvbabTT';
+
+const supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+
+window.show = function(page){
  ['home','upload','profile'].forEach(id=>{
   document.getElementById(id).classList.toggle('hidden',id!==page);
  });
+};
+
+async function loadVideos(){
+ const feed=document.getElementById('feed');
+ feed.innerHTML='<p>ভিডিও লোড হচ্ছে...</p>';
+
+ const {data,error}=await supabase
+  .from('videos')
+  .select('id,user_name,video_url')
+  .order('id',{ascending:false});
+
+ if(error){
+  feed.textContent='ভিডিও লোড হয়নি: '+error.message;
+  return;
+ }
+
+ feed.innerHTML='';
+
+ data.forEach(item=>{
+  const post=document.createElement('div');
+  post.className='post';
+
+  const name=document.createElement('h3');
+  name.textContent='👤 '+(item.user_name||'Nahid Official');
+
+  const video=document.createElement('video');
+  video.src=item.video_url;
+  video.controls=true;
+  video.playsInline=true;
+  video.preload='metadata';
+
+  post.append(name,video);
+  feed.appendChild(post);
+ });
+
+ document.getElementById('count').textContent=
+  'ভিডিও: '+data.length;
+
+ if(data.length===0){
+  feed.textContent='এখনো কোনো ভিডিও আপলোড হয়নি।';
+ }
 }
 
-function uploadVideo(){
+window.uploadVideo=async function(){
  const file=document.getElementById('videoFile').files[0];
- const caption=document.getElementById('caption').value;
+ const status=document.getElementById('status');
+ const btn=document.getElementById('uploadBtn');
 
- if(!file){
-  alert('আগে একটি ভিডিও নির্বাচন করুন');
-  return;
- }
+ if(!file){status.textContent='আগে একটি ভিডিও নির্বাচন করুন।';return;}
  if(!file.type.startsWith('video/')){
-  alert('ভিডিও নির্বাচন করুন');
-  return;
+  status.textContent='সঠিক ভিডিও নির্বাচন করুন।';return;
+ }
+ if(file.size>50*1024*1024){
+  status.textContent='ভিডিও ৫০ MB-এর ছোট হতে হবে।';return;
  }
 
- const post=document.createElement('div');
- post.className='post';
+ btn.disabled=true;
+ status.textContent='ভিডিও আপলোড হচ্ছে...';
 
- const video=document.createElement('video');
- video.controls=true;
- video.playsInline=true;
- video.src=URL.createObjectURL(file);
+ try{
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=Date.now()+'_'+safeName;
 
- const text=document.createElement('p');
- text.textContent=caption;
+  const {error:uploadError}=await supabase.storage
+   .from('videos')
+   .upload(path,file,{contentType:file.type});
 
- const actions=document.createElement('div');
- actions.className='actions';
+  if(uploadError) throw uploadError;
 
- const like=document.createElement('button');
- like.textContent='❤️ 0';
- let likes=0;
- like.onclick=()=>{
-  likes++;
-  like.textContent='❤️ '+likes;
- };
+  const {data:urlData}=supabase.storage
+   .from('videos')
+   .getPublicUrl(path);
 
- actions.appendChild(like);
- post.appendChild(video);
- post.appendChild(text);
- post.appendChild(actions);
+  const {error:dbError}=await supabase
+   .from('videos')
+   .insert({
+    user_name:'Nahid Official',
+    video_url:urlData.publicUrl
+   });
 
- document.getElementById('feed').prepend(post);
+  if(dbError) throw dbError;
 
- videoCount++;
- document.getElementById('count').textContent=videoCount+' টি ভিডিও';
+  status.textContent='ভিডিও সফলভাবে আপলোড হয়েছে! ❤️';
+  document.getElementById('videoFile').value='';
+  await loadVideos();
+  show('home');
 
- document.getElementById('videoFile').value='';
- document.getElementById('caption').value='';
- show('home');
- alert('ভিডিও যোগ হয়েছে!');
-}
+ }catch(error){
+  status.textContent='সমস্যা হয়েছে: '+error.message;
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+loadVideos();
 </script>
 </body>
-</html>
+ </html>
