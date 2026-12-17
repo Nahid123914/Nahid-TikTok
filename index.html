@@ -1,94 +1,153 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nahid TikTok</title>
+<style>
 *{box-sizing:border-box}
-body{margin:0;background:#080810;color:white;font-family:Arial,sans-serif}
-header{padding:18px;text-align:center;background:#11111d;border-bottom:2px solid #fe2c55}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+body{
+ margin:0;background:#080810;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:16px;text-align:center;
+ background:#11111d;border-bottom:2px solid #fe2c55;
+ position:sticky;top:0;z-index:5;
+}
+.logo{font-size:27px;font-weight:900}
 .logo span:first-child{color:#25f4ee}
 .logo span:last-child{color:#fe2c55}
-main{max-width:500px;margin:auto;padding-bottom:80px}
-.post,.upload{background:#171725;border-radius:15px;margin:15px;padding:15px}
-.welcome{text-align:center;padding:35px 10px;background:#202033;border-radius:12px}
+main{max-width:500px;margin:auto;padding-bottom:85px}
+.post,.upload,.profile{
+ background:#171725;border-radius:14px;
+ margin:15px;padding:15px;
+}
+.welcome{
+ text-align:center;padding:35px 10px;
+ background:#202033;border-radius:12px;
+}
 video{width:100%;max-height:65vh;background:#000}
-button{border:0;border-radius:10px;padding:12px;background:#fe2c55;color:white;font-weight:bold}
-.actions{display:flex;justify-content:space-around;padding:15px 0}
-.actions button{background:#29293a}
-input,textarea{width:100%;padding:12px;margin:10px 0;background:#29293a;color:white;border:1px solid #555;border-radius:9px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:12px}
+button{
+ border:0;border-radius:10px;padding:12px;
+ background:#fe2c55;color:white;font-weight:bold;
+}
+.actions{display:flex;justify-content:space-around;margin-top:12px}
+input,textarea{
+ width:100%;padding:12px;margin:10px 0;
+ background:#29293a;color:white;
+ border:1px solid #555;border-radius:9px;
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#11111d;display:flex;
+ justify-content:space-around;padding:12px;
+ z-index:10;
+}
 nav button{background:transparent}
 .hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">👑 <span>NAHID</span> <span>TIKTOK</span> ▶</div>
-<div>Create • Watch • Share ❤️</div>
+ <div class="logo">👑 <span>NAHID</span> <span>TIKTOK</span> ▶</div>
+ <div>Create • Watch • Share ❤️</div>
 </header>
+
 <main>
 <section id="home">
-<div class="post">
-<div class="welcome">
-<h2>👑 স্বাগতম Nahid TikTok-এ ❤️</h2>
-<p>তোমার ভিডিও আপলোড করে শুরু করো!</p>
-</div>
-</div>
+ <div class="post">
+  <div class="welcome">
+   <h2>👑 স্বাগতম Nahid TikTok-এ ❤️</h2>
+   <p>তোমার ভিডিও আপলোড করে শুরু করো!</p>
+  </div>
+ </div>
+ <div id="feed"></div>
 </section>
+
 <section id="upload" class="hidden">
-<div class="upload">
-<h2>🎬 ভিডিও আপলোড</h2>
-<input type="file" id="videoFile" accept="video/*">
-<textarea id="caption" placeholder="ভিডিও সম্পর্কে কিছু লেখো"></textarea>
-<button onclick="uploadVideo()">ভিডিও পোস্ট করো</button>
-</div>
+ <div class="upload">
+  <h2>🎬 ভিডিও আপলোড</h2>
+  <input type="file" id="videoFile" accept="video/*">
+  <textarea id="caption" placeholder="ভিডিও সম্পর্কে কিছু লেখো"></textarea>
+  <button onclick="uploadVideo()">ভিডিও পোস্ট করো</button>
+ </div>
 </section>
+
 <section id="profile" class="hidden">
-<div class="post" style="text-align:center">
-<h2>👑 Nahid Official</h2>
-<p>আমার ভিডিও জগৎ ❤️</p>
-<p id="count">0 টি ভিডিও</p>
-</div>
+ <div class="profile" style="text-align:center">
+  <h2>👑 Nahid Official</h2>
+  <p>আমার ভিডিও জগৎ ❤️</p>
+  <p id="count">0 টি ভিডিও</p>
+ </div>
 </section>
 </main>
+
 <nav>
-<button onclick="show('home')">🏠 Home</button>
-<button onclick="show('upload')">➕ Upload</button>
-<button onclick="show('profile')">👤 Profile</button>
+ <button onclick="show('home')">🏠 Home</button>
+ <button onclick="show('upload')">➕ Upload</button>
+ <button onclick="show('profile')">👤 Profile</button>
 </nav>
+
 <script>
 let videoCount=0;
+
 function show(page){
-['home','upload','profile'].forEach(id=>{
-document.getElementById(id).classList.toggle('hidden',id!==page);
-});
+ ['home','upload','profile'].forEach(id=>{
+  document.getElementById(id).classList.toggle('hidden',id!==page);
+ });
 }
+
 function uploadVideo(){
-let file=document.getElementById('videoFile').files[0];
-let caption=document.getElementById('caption').value;
-if(!file){alert('আগে একটি ভিডিও নির্বাচন করো');return;}
-if(!file.type.startsWith('video/')){alert('ভিডিও নির্বাচন করো');return;}
-let post=document.createElement('div');
-post.className='post';
-let video=document.createElement('video');
-video.controls=true;
-video.playsInline=true;
-video.src=URL.createObjectURL(file);
-let text=document.createElement('p');
-text.textContent=caption;
-post.appendChild(video);
-post.appendChild(text);
-document.getElementById('home').prepend(post);
-videoCount++;
-document.getElementById('count').innerText=videoCount+' টি ভিডিও';
-document.getElementById('videoFile').value='';
-document.getElementById('caption').value='';
-show('home');
-alert('ভিডিও যোগ হয়েছে!');
+ const file=document.getElementById('videoFile').files[0];
+ const caption=document.getElementById('caption').value;
+
+ if(!file){
+  alert('আগে একটি ভিডিও নির্বাচন করুন');
+  return;
+ }
+ if(!file.type.startsWith('video/')){
+  alert('ভিডিও নির্বাচন করুন');
+  return;
+ }
+
+ const post=document.createElement('div');
+ post.className='post';
+
+ const video=document.createElement('video');
+ video.controls=true;
+ video.playsInline=true;
+ video.src=URL.createObjectURL(file);
+
+ const text=document.createElement('p');
+ text.textContent=caption;
+
+ const actions=document.createElement('div');
+ actions.className='actions';
+
+ const like=document.createElement('button');
+ like.textContent='❤️ 0';
+ let likes=0;
+ like.onclick=()=>{
+  likes++;
+  like.textContent='❤️ '+likes;
+ };
+
+ actions.appendChild(like);
+ post.appendChild(video);
+ post.appendChild(text);
+ post.appendChild(actions);
+
+ document.getElementById('feed').prepend(post);
+
+ videoCount++;
+ document.getElementById('count').textContent=videoCount+' টি ভিডিও';
+
+ document.getElementById('videoFile').value='';
+ document.getElementById('caption').value='';
+ show('home');
+ alert('ভিডিও যোগ হয়েছে!');
 }
 </script>
 </body>
-  </html>
+</html>
