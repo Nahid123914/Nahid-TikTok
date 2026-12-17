@@ -7,43 +7,43 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080810;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:18px;background:#11111d;border-bottom:2px solid #fe2c55}
-.logo{font-size:28px;font-weight:900}
-.logo span:first-child{color:#25f4ee}
-.logo span:last-child{color:#fe2c55}
+header{padding:16px;text-align:center;background:#11111d;border-bottom:2px solid #fe2c55}
+.logo{font-size:25px;font-weight:900}
 main{max-width:500px;margin:auto;padding-bottom:85px}
-.post,.upload{background:#171725;border-radius:14px;margin:15px;padding:15px}
-.welcome{text-align:center;padding:30px 10px;background:#202033;border-radius:12px}
-video{width:100%;max-height:65vh;background:black}
-button{border:0;border-radius:10px;padding:13px;background:#fe2c55;color:white;font-weight:bold}
-input{width:100%;padding:12px;margin:12px 0;background:#29293a;color:white;border-radius:9px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:12px}
+.post,.upload{background:#171725;border-radius:14px;margin:14px;padding:14px}
+video{width:100%;max-height:65vh;background:#000;border-radius:10px}
+button{border:0;border-radius:9px;padding:11px;background:#fe2c55;color:white;font-weight:bold;margin:3px}
+.actions{display:flex;justify-content:space-around;flex-wrap:wrap;margin-top:10px}
+.actions button{background:#29293a}
+input,textarea{width:100%;padding:12px;margin:10px 0;background:#29293a;color:white;border:1px solid #555;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:10px}
 nav button{background:transparent}
 .hidden{display:none}
-#status{text-align:center;padding:10px;color:#25f4ee}
+.small{color:#bbb;font-size:13px}
+.comment{background:#29293a;padding:8px;border-radius:8px;margin:5px 0}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">👑 <span>NAHID</span> <span>TIKTOK</span> ▶</div>
+ <div class="logo">👑 NAHID TIKTOK ▶</div>
  <div>Create • Watch • Share ❤️</div>
 </header>
 
 <main>
 <section id="home">
- <div class="post welcome">
+ <div class="post" style="text-align:center">
   <h2>👑 স্বাগতম Nahid TikTok-এ ❤️</h2>
   <p>ভিডিও দেখুন এবং শেয়ার করুন!</p>
  </div>
- <div id="feed"></div>
+ <div id="feed">ভিডিও লোড হচ্ছে...</div>
 </section>
 
 <section id="upload" class="hidden">
  <div class="upload">
   <h2>🎬 ভিডিও আপলোড</h2>
   <input type="file" id="videoFile" accept="video/*">
-  <button id="uploadBtn" onclick="uploadVideo()">ভিডিও পোস্ট করুন</button>
-  <p id="status"></p>
+  <button onclick="uploadVideo()">ভিডিও পোস্ট করুন</button>
+  <p class="small">সর্বোচ্চ ৫০ MB ভিডিও দিন।</p>
  </div>
 </section>
 
@@ -51,7 +51,7 @@ nav button{background:transparent}
  <div class="post" style="text-align:center">
   <h2>👑 Nahid Official</h2>
   <p>আমার ভিডিও জগৎ ❤️</p>
-  <p id="count">ভিডিও: ০</p>
+  <p id="count">০ টি ভিডিও</p>
  </div>
 </section>
 </main>
@@ -64,15 +64,16 @@ nav button{background:transparent}
 
 <script type="module">
 import { createClient } from
-'https://esm.sh/@supabase/supabase-js@2';
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL =
-'https://annhegcxjztehdalnqlx.supabase.co';
+const supabase = createClient(
+ 'https://annhegcxjztehdalnqlx.supabase.co',
+ 'sb_publishable_03lPaSW_N94tH1_Y-gycSQ_aYvbabTT'
+);
 
-const SUPABASE_KEY =
-'sb_publishable_03lPaSW_N94tH1_Y-gycSQ_aYvbabTT';
-
-const supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+const clientId = localStorage.getItem('nahid_client_id') ||
+ crypto.randomUUID();
+localStorage.setItem('nahid_client_id', clientId);
 
 window.show = function(page){
  ['home','upload','profile'].forEach(id=>{
@@ -82,7 +83,7 @@ window.show = function(page){
 
 async function loadVideos(){
  const feed=document.getElementById('feed');
- feed.innerHTML='<p>ভিডিও লোড হচ্ছে...</p>';
+ feed.textContent='ভিডিও লোড হচ্ছে...';
 
  const {data,error}=await supabase
   .from('videos')
@@ -95,84 +96,201 @@ async function loadVideos(){
  }
 
  feed.innerHTML='';
+ document.getElementById('count').textContent=
+  data.length+' টি ভিডিও';
 
- data.forEach(item=>{
+ if(!data.length){
+  feed.textContent='এখনো কোনো ভিডিও আপলোড হয়নি।';
+  return;
+ }
+
+ data.forEach(v=>{
   const post=document.createElement('div');
   post.className='post';
+  post.id='video-'+v.id;
 
-  const name=document.createElement('h3');
-  name.textContent='👤 '+(item.user_name||'Nahid Official');
+  const name=document.createElement('b');
+  name.textContent='👑 '+(v.user_name||'Nahid Official');
 
   const video=document.createElement('video');
-  video.src=item.video_url;
+  video.src=v.video_url;
   video.controls=true;
   video.playsInline=true;
   video.preload='metadata';
 
-  post.append(name,video);
-  feed.appendChild(post);
+  const actions=document.createElement('div');
+  actions.className='actions';
+
+  const like=document.createElement('button');
+  like.textContent='❤️ লাইক';
+  like.onclick=()=>toggleLike(v.id,like);
+
+  const comment=document.createElement('button');
+  comment.textContent='💬 কমেন্ট';
+  comment.onclick=()=>addComment(v.id);
+
+  const share=document.createElement('button');
+  share.textContent='↗️ শেয়ার';
+  share.onclick=()=>shareVideo(v.id);
+
+  const copy=document.createElement('button');
+  copy.textContent='🔗 লিংক কপি';
+  copy.onclick=()=>copyLink(v.id);
+
+  const comments=document.createElement('div');
+  comments.id='comments-'+v.id;
+
+  actions.append(like,comment,share,copy);
+  post.append(name,video,actions,comments);
+  feed.append(post);
+
+  updateLikeCount(v.id,like);
+  loadComments(v.id);
  });
 
- document.getElementById('count').textContent=
-  'ভিডিও: '+data.length;
+ const target=new URLSearchParams(location.search).get('video');
+ if(target){
+  setTimeout(()=>{
+   document.getElementById('video-'+target)?.scrollIntoView();
+  },500);
+ }
+}
 
- if(data.length===0){
-  feed.textContent='এখনো কোনো ভিডিও আপলোড হয়নি।';
+async function updateLikeCount(id,button){
+ const {count,error}=await supabase
+  .from('video_likes')
+  .select('*',{count:'exact',head:true})
+  .eq('video_id',id);
+
+ if(!error) button.textContent='❤️ লাইক ('+(count||0)+')';
+}
+
+async function toggleLike(id,button){
+ const {data,error}=await supabase
+  .from('video_likes')
+  .select('id')
+  .eq('video_id',id)
+  .eq('client_id',clientId)
+  .maybeSingle();
+
+ if(error){alert('লাইক করা যায়নি: '+error.message);return;}
+
+ if(data){
+  const result=await supabase.from('video_likes')
+   .delete().eq('id',data.id);
+  if(result.error){alert(result.error.message);return;}
+ }else{
+  const result=await supabase.from('video_likes')
+   .insert({video_id:id,client_id:clientId});
+  if(result.error){alert('লাইক করা যায়নি: '+result.error.message);return;}
+ }
+ updateLikeCount(id,button);
+}
+
+async function addComment(id){
+ const message=prompt('আপনার কমেন্ট লিখুন:');
+ if(!message || !message.trim()) return;
+
+ const {error}=await supabase.from('video_comments').insert({
+  video_id:id,
+  user_name:'Nahid User',
+  comment:message.trim()
+ });
+
+ if(error){alert('কমেন্ট করা যায়নি: '+error.message);return;}
+ loadComments(id);
+}
+
+async function loadComments(id){
+ const box=document.getElementById('comments-'+id);
+ if(!box)return;
+
+ const {data,error}=await supabase
+  .from('video_comments')
+  .select('user_name,comment')
+  .eq('video_id',id)
+  .order('id',{ascending:false});
+
+ if(error){box.textContent='কমেন্ট লোড হয়নি';return;}
+
+ box.innerHTML='';
+ (data||[]).forEach(c=>{
+  const item=document.createElement('div');
+  item.className='comment';
+  const name=document.createElement('b');
+  name.textContent=(c.user_name||'User')+': ';
+  const message=document.createElement('span');
+  message.textContent=c.comment;
+  item.append(name,message);
+  box.append(item);
+ });
+}
+
+function videoLink(id){
+ const url=new URL(location.href);
+ url.search='';
+ url.searchParams.set('video',id);
+ return url.toString();
+}
+
+async function copyLink(id){
+ try{
+  await navigator.clipboard.writeText(videoLink(id));
+  alert('ভিডিও লিংক কপি হয়েছে!');
+ }catch(e){
+  prompt('এই লিংকটি কপি করুন:',videoLink(id));
+ }
+}
+
+async function shareVideo(id){
+ const url=videoLink(id);
+ if(navigator.share){
+  try{await navigator.share({title:'Nahid TikTok',url});}
+  catch(e){}
+ }else{
+  copyLink(id);
  }
 }
 
 window.uploadVideo=async function(){
  const file=document.getElementById('videoFile').files[0];
- const status=document.getElementById('status');
- const btn=document.getElementById('uploadBtn');
+ if(!file){alert('আগে ভিডিও নির্বাচন করুন');return;}
+ if(!file.type.startsWith('video/')){alert('ভিডিও ফাইল নির্বাচন করুন');return;}
+ if(file.size>50*1024*1024){alert('ভিডিও ৫০ MB-এর কম হতে হবে');return;}
 
- if(!file){status.textContent='আগে একটি ভিডিও নির্বাচন করুন।';return;}
- if(!file.type.startsWith('video/')){
-  status.textContent='সঠিক ভিডিও নির্বাচন করুন।';return;
- }
- if(file.size>50*1024*1024){
-  status.textContent='ভিডিও ৫০ MB-এর ছোট হতে হবে।';return;
- }
-
- btn.disabled=true;
- status.textContent='ভিডিও আপলোড হচ্ছে...';
+ const button=document.querySelector('#upload button');
+ button.disabled=true;
+ button.textContent='আপলোড হচ্ছে...';
 
  try{
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const path=Date.now()+'_'+safeName;
-
+  const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
   const {error:uploadError}=await supabase.storage
-   .from('videos')
-   .upload(path,file,{contentType:file.type});
+   .from('videos').upload(path,file);
 
   if(uploadError) throw uploadError;
 
-  const {data:urlData}=supabase.storage
-   .from('videos')
-   .getPublicUrl(path);
+  const {data}=supabase.storage.from('videos').getPublicUrl(path);
 
-  const {error:dbError}=await supabase
-   .from('videos')
-   .insert({
-    user_name:'Nahid Official',
-    video_url:urlData.publicUrl
-   });
+  const {error:insertError}=await supabase.from('videos').insert({
+   user_name:'Nahid Official',
+   video_url:data.publicUrl
+  });
 
-  if(dbError) throw dbError;
+  if(insertError) throw insertError;
 
-  status.textContent='ভিডিও সফলভাবে আপলোড হয়েছে! ❤️';
   document.getElementById('videoFile').value='';
-  await loadVideos();
+  alert('ভিডিও আপলোড হয়েছে! ❤️');
   show('home');
-
- }catch(error){
-  status.textContent='সমস্যা হয়েছে: '+error.message;
+  await loadVideos();
+ }catch(e){
+  alert('আপলোড হয়নি: '+e.message);
  }finally{
-  btn.disabled=false;
+  button.disabled=false;
+  button.textContent='ভিডিও পোস্ট করুন';
  }
 };
 
 loadVideos();
 </script>
 </body>
- </html>
+</html>
