@@ -6,154 +6,143 @@
 <title>Nahid TikTok</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080810;color:white;font-family:Arial,sans-serif}
-header{padding:16px;text-align:center;background:#11111d;border-bottom:2px solid #fe2c55}
-.logo{font-size:25px;font-weight:900}
-main{max-width:500px;margin:auto;padding-bottom:85px}
-.post,.upload,.panel{background:#171725;border-radius:14px;margin:14px;padding:14px}
-video{width:100%;max-height:65vh;background:#000;border-radius:10px}
-button{border:0;border-radius:9px;padding:11px;background:#fe2c55;color:white;font-weight:bold;margin:3px}
-button:disabled{opacity:.5}
-.actions{display:flex;justify-content:space-around;flex-wrap:wrap;margin-top:10px}
-.actions button{background:#29293a}
-input,textarea{width:100%;padding:12px;margin:8px 0;background:#29293a;color:white;border:1px solid #555;border-radius:9px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#11111d;display:flex;justify-content:space-around;padding:10px;z-index:5}
-nav button{background:transparent}
+body{margin:0;background:#000;color:white;font-family:Arial,sans-serif}
+header{position:fixed;top:0;left:0;right:0;height:52px;z-index:10;display:flex;align-items:center;justify-content:center;background:#080808;font-size:21px;font-weight:bold}
+header span{color:#fe2c55}
+main{max-width:520px;margin:auto}
+section{min-height:100vh;padding-top:55px;padding-bottom:75px}
 .hidden{display:none!important}
-.small{color:#bbb;font-size:13px}
-.comment{background:#29293a;padding:8px;border-radius:8px;margin:5px 0}
-.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#333}
-.userrow{display:flex;align-items:center;gap:12px;background:#29293a;padding:10px;border-radius:10px;margin:8px 0}
-.userrow .avatar{width:48px;height:48px}
-.userrow .info{flex:1;min-width:0}
-.msg{padding:10px;color:#25f4ee;font-size:14px}
-.chat-message{padding:10px;margin:8px 0;border-radius:10px;overflow-wrap:anywhere}
-#chatArea{height:350px;overflow:auto;background:#080810;padding:10px;border-radius:10px}
+#feed{height:calc(100dvh - 125px);overflow-y:auto;scroll-snap-type:y mandatory}
+.video-post{height:calc(100dvh - 125px);min-height:450px;position:relative;scroll-snap-align:start;background:#111;overflow:hidden}
+.video-post video{width:100%;height:100%;object-fit:cover}
+.video-info{position:absolute;bottom:20px;left:12px;right:75px;text-shadow:0 1px 5px #000}
+.video-info b{font-size:16px}
+.video-info p{font-size:14px}
+.video-actions{position:absolute;right:10px;bottom:55px;display:flex;flex-direction:column;gap:19px;align-items:center}
+.action{background:transparent;color:white;border:0;font-size:29px;padding:3px;display:flex;flex-direction:column;align-items:center;text-shadow:0 1px 5px #000}
+.action small{font-size:11px}
+.like-button .bubble{color:white}
+.like-button.liked .bubble{color:#ff2d55}
+.top-tabs{position:fixed;top:15px;left:0;right:0;z-index:11;display:flex;justify-content:center;gap:25px;pointer-events:none}
+.top-tabs span{pointer-events:auto;font-weight:bold;text-shadow:0 1px 5px #000}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#111;display:flex;justify-content:space-around;align-items:center;z-index:20}
+.bottom-nav button{background:transparent;border:0;color:white;font-size:11px}
+.bottom-nav button strong{display:block;font-size:22px}
+.panel{background:#171717;padding:15px;margin:12px;border-radius:12px}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#292929;color:white;border:1px solid #555;border-radius:8px}
+.primary{background:#fe2c55;color:white;border:0;padding:11px 16px;border-radius:8px;font-weight:bold}
+.avatar{width:85px;height:85px;border-radius:50%;object-fit:cover;background:#333}
+.userrow{display:flex;align-items:center;gap:10px;background:#292929;padding:10px;margin:8px 0;border-radius:9px}
+.userrow .avatar{width:45px;height:45px}
+.userrow .info{flex:1}
+#chatArea{height:300px;overflow:auto;background:#080808;padding:10px;border-radius:8px}
+.chat-message{padding:10px;margin:7px 0;border-radius:9px;overflow-wrap:anywhere}
+.comment{background:#292929;padding:8px;margin:5px 0;border-radius:7px}
+.comment-box{position:fixed;bottom:65px;left:0;right:0;background:#171717;padding:12px;z-index:15;max-height:55%;overflow:auto}
+.msg{color:#25f4ee;font-size:13px}
 </style>
 </head>
 <body>
 
-<header>
- <div class="logo">👑 NAHID TIKTOK ▶</div>
- <div>Create • Watch • Share ❤️</div>
-</header>
+<header>👑 NAHID <span>TIKTOK</span></header>
 
 <main>
 <section id="home">
- <div class="post" style="text-align:center">
-  <h2>👑 স্বাগতম Nahid TikTok-এ ❤️</h2>
-  <p>ভিডিও দেখুন এবং শেয়ার করুন!</p>
- </div>
+ <div class="top-tabs"><span>Following</span><span>For You</span></div>
  <div id="feed">ভিডিও লোড হচ্ছে...</div>
 </section>
 
 <section id="upload" class="hidden">
- <div class="upload">
+ <div class="panel">
   <h2>🎬 ভিডিও আপলোড</h2>
   <input type="file" id="videoFile" accept="video/*">
-  <button id="uploadBtn" onclick="uploadVideo()">ভিডিও পোস্ট করুন</button>
-  <p class="small">সর্বোচ্চ ৫০ MB ভিডিও দিন।</p>
+  <button class="primary" id="uploadBtn" onclick="uploadVideo()">ভিডিও পোস্ট করুন</button>
   <p id="uploadMsg" class="msg"></p>
  </div>
 </section>
 
 <section id="profile" class="hidden">
  <div class="panel" style="text-align:center">
-  <img id="myAvatar" class="avatar" alt="Profile photo">
+  <img id="myAvatar" class="avatar" alt="Profile">
   <h2 id="myName">আমার প্রোফাইল</h2>
-  <p id="myEmail" class="small"></p>
-  <p id="myStats">লোড হচ্ছে...</p>
+  <p id="myEmail"></p>
+  <p id="myStats"></p>
   <div id="authButtons">
-   <button onclick="showAuth('login')">লগইন</button>
-   <button onclick="showAuth('signup')">নতুন অ্যাকাউন্ট</button>
+   <button class="primary" onclick="showAuth('login')">লগইন</button>
+   <button class="primary" onclick="showAuth('signup')">নতুন অ্যাকাউন্ট</button>
   </div>
-  <button id="logoutBtn" class="hidden" onclick="logout()">লগআউট</button>
+  <button id="logoutBtn" class="primary hidden" onclick="logout()">লগআউট</button>
  </div>
-
  <div id="authPanel" class="panel hidden">
-  <h3 id="authTitle">অ্যাকাউন্ট</h3>
-  <input id="authName" placeholder="আপনার নাম" class="hidden">
+  <h3 id="authTitle"></h3>
+  <input id="authName" placeholder="আপনার নাম">
   <input id="authEmail" type="email" placeholder="ইমেইল">
   <input id="authPassword" type="password" placeholder="পাসওয়ার্ড">
-  <button id="authSubmit" onclick="submitAuth()">চালিয়ে যান</button>
-  <button onclick="hideAuth()" style="background:#444">বন্ধ করুন</button>
+  <button class="primary" onclick="submitAuth()">চালিয়ে যান</button>
+  <button onclick="hideAuth()">বন্ধ</button>
   <p id="authMsg" class="msg"></p>
  </div>
-
  <div id="editPanel" class="panel hidden">
-  <h3>✏️ প্রোফাইল পরিবর্তন</h3>
+  <h3>প্রোফাইল পরিবর্তন</h3>
   <input id="editName" placeholder="নতুন নাম">
-  <label>প্রোফাইল ছবি নির্বাচন করুন</label>
   <input id="avatarFile" type="file" accept="image/*">
-  <button onclick="saveProfile()">পরিবর্তন সংরক্ষণ</button>
+  <button class="primary" onclick="saveProfile()">সংরক্ষণ</button>
   <p id="editMsg" class="msg"></p>
  </div>
-
  <div id="peoplePanel" class="panel hidden">
   <h3>👥 অন্যান্য ব্যবহারকারী</h3>
-  <div id="peopleList">লোড হচ্ছে...</div>
+  <div id="peopleList"></div>
  </div>
 </section>
 
-<!-- নতুন Inbox -->
 <section id="inbox" class="hidden">
  <div class="panel">
   <h2>💬 Nahid Inbox</h2>
   <input id="searchUser" placeholder="ইউজারের নাম খুঁজুন">
-  <button onclick="searchUsers()">খুঁজুন</button>
+  <button class="primary" onclick="searchUsers()">খুঁজুন</button>
   <div id="userResults"></div>
  </div>
-
  <div class="panel">
-  <h3 id="chatTitle">একজন ব্যবহারকারী নির্বাচন করুন</h3>
+  <h3 id="chatTitle">ব্যবহারকারী নির্বাচন করুন</h3>
   <div id="chatArea"></div>
-
   <input id="messageText" placeholder="মেসেজ লিখুন">
-  <button onclick="sendMessage()">📨 পাঠান</button>
-
-  <p>ছবি বা ভিডিও পাঠান</p>
+  <button class="primary" onclick="sendMessage()">পাঠান</button>
   <input id="mediaFile" type="file" accept="image/*,video/*">
-  <button onclick="sendMedia()">📎 ফাইল পাঠান</button>
-
-  <button id="recordBtn" onclick="recordVoice()">🎙️ ভয়েস রেকর্ড</button>
+  <button class="primary" onclick="sendMedia()">ছবি/ভিডিও পাঠান</button>
+  <button class="primary" id="recordBtn" onclick="recordVoice()">🎙️ ভয়েস রেকর্ড</button>
   <p id="voiceMsg" class="msg"></p>
  </div>
 </section>
 </main>
 
-<nav>
- <button onclick="show('home')">🏠 Home</button>
- <button onclick="show('upload')">➕ Upload</button>
- <button onclick="show('profile')">👤 Profile</button>
- <button onclick="show('inbox')">💬 Inbox</button>
+<nav class="bottom-nav">
+ <button onclick="show('home')"><strong>⌂</strong>Home</button>
+ <button onclick="show('home')"><strong>👥</strong>Friends</button>
+ <button onclick="show('upload')"><strong>＋</strong>Upload</button>
+ <button onclick="show('inbox')"><strong>✉</strong>Inbox</button>
+ <button onclick="show('profile')"><strong>♙</strong>Profile</button>
 </nav>
 
 <script type="module">
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const supabase=createClient(
- 'https://annhegcxjztehdalnqlx.supabase.co',
- 'sb_publishable_03lPaSW_N94tH1_Y-gycSQ_aYvbabTT'
+'https://annhegcxjztehdalnqlx.supabase.co',
+'sb_publishable_03lPaSW_N94tH1_Y-gycSQ_aYvbabTT'
 );
-
-let currentUser=null;
-let myProfile=null;
-let authMode='login';
-
-let chatUser=null;
-let recorder=null;
-let audioChunks=[];
 
 const $=id=>document.getElementById(id);
 const fallbackAvatar='https://placehold.co/100x100/29293a/ffffff?text=User';
+
+let currentUser=null,myProfile=null,authMode='login';
+let chatUser=null,recorder=null,audioChunks=[];
 
 window.show=function(page){
  ['home','upload','profile','inbox'].forEach(id=>{
   $(id).classList.toggle('hidden',id!==page);
  });
  if(page==='profile')loadProfile();
- if(page==='inbox')searchUsers();
+ if(page==='inbox'&&currentUser)searchUsers();
 };
 
 window.showAuth=function(mode){
@@ -161,110 +150,75 @@ window.showAuth=function(mode){
  $('authPanel').classList.remove('hidden');
  $('authTitle').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট তৈরি':'লগইন করুন';
  $('authName').classList.toggle('hidden',mode!=='signup');
- $('authSubmit').textContent=mode==='signup'?'অ্যাকাউন্ট তৈরি করুন':'লগইন';
  $('authMsg').textContent='';
 };
+window.hideAuth=()=> $('authPanel').classList.add('hidden');
 
-window.hideAuth=function(){
- $('authPanel').classList.add('hidden');
-};
+async function ensureProfile(name){
+ if(!currentUser)return;
+ const {data,error}=await supabase.from('profiles')
+ .select('*').eq('id',currentUser.id).maybeSingle();
+ if(error)throw error;
+ if(data){myProfile=data;return;}
+ const username=name||currentUser.user_metadata?.username||currentUser.email.split('@')[0];
+ const {data:created,error:e}=await supabase.from('profiles')
+ .insert({id:currentUser.id,username}).select().single();
+ if(e)throw e;
+ myProfile=created;
+}
 
 window.submitAuth=async function(){
  const email=$('authEmail').value.trim();
  const password=$('authPassword').value;
  const username=$('authName').value.trim();
-
- if(!email||!password){alert('ইমেইল ও পাসওয়ার্ড দিন');return;}
- if(password.length<6){alert('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন');return;}
- if(authMode==='signup'&&!username){alert('আপনার নাম লিখুন');return;}
-
- $('authSubmit').disabled=true;
- $('authMsg').textContent='অপেক্ষা করুন...';
+ if(!email||!password)return alert('ইমেইল ও পাসওয়ার্ড দিন');
+ if(password.length<6)return alert('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন');
+ if(authMode==='signup'&&!username)return alert('নাম লিখুন');
 
  try{
   if(authMode==='signup'){
-   const {data,error}=await supabase.auth.signUp({
-    email,password,
-    options:{data:{username}}
-   });
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username}}});
    if(error)throw error;
    if(data.session){
+    currentUser=data.user;
     await ensureProfile(username);
-    hideAuth();
-    await loadProfile();
-    alert('অ্যাকাউন্ট তৈরি হয়েছে!');
-   }else{
-    $('authMsg').textContent='অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে তারপর লগইন করুন।';
-   }
+    hideAuth();await loadProfile();alert('অ্যাকাউন্ট তৈরি হয়েছে');
+   }else $('authMsg').textContent='অ্যাকাউন্ট হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।';
   }else{
-   const {error}=await supabase.auth.signInWithPassword({email,password});
+   const {data,error}=await supabase.auth.signInWithPassword({email,password});
    if(error)throw error;
-   hideAuth();
-   await loadProfile();
-   alert('লগইন সফল হয়েছে!');
+   currentUser=data.user;
+   await loadProfile();hideAuth();alert('লগইন সফল হয়েছে');
   }
- }catch(e){
-  $('authMsg').textContent='সমস্যা: '+e.message;
- }finally{
-  $('authSubmit').disabled=false;
- }
+ }catch(e){$('authMsg').textContent='সমস্যা: '+e.message;}
 };
-
-async function ensureProfile(preferredName){
- if(!currentUser)return;
- const {data,error}=await supabase.from('profiles')
-  .select('*').eq('id',currentUser.id).maybeSingle();
- if(error)throw error;
- if(data){myProfile=data;return;}
- let name=preferredName||currentUser.user_metadata?.username||
-  currentUser.email.split('@')[0];
- const {data:created,error:createError}=await supabase
-  .from('profiles')
-  .insert({id:currentUser.id,username:name})
-  .select().single();
- if(createError)throw createError;
- myProfile=created;
-}
 
 async function loadProfile(){
  const {data}=await supabase.auth.getUser();
  currentUser=data.user;
  const logged=!!currentUser;
-
  $('authButtons').classList.toggle('hidden',logged);
  $('logoutBtn').classList.toggle('hidden',!logged);
  $('editPanel').classList.toggle('hidden',!logged);
  $('peoplePanel').classList.toggle('hidden',!logged);
-
  if(!logged){
-  myProfile=null;
-  $('myName').textContent='আমার প্রোফাইল';
-  $('myEmail').textContent='লগইন করলে প্রোফাইল দেখতে পাবেন';
-  $('myAvatar').src=fallbackAvatar;
-  $('myStats').textContent='';
-  return;
+  myProfile=null;$('myName').textContent='আমার প্রোফাইল';
+  $('myEmail').textContent='লগইন করুন';$('myAvatar').src=fallbackAvatar;
+  $('myStats').textContent='';return;
  }
-
  try{
   await ensureProfile();
   $('myName').textContent=myProfile.username;
   $('myEmail').textContent=currentUser.email;
   $('myAvatar').src=myProfile.avatar_url||fallbackAvatar;
   $('editName').value=myProfile.username;
-  await loadMyStats();
-  await loadPeople();
- }catch(e){
-  $('myStats').textContent='প্রোফাইল লোড হয়নি: '+e.message;
- }
+  await loadMyStats();await loadPeople();
+ }catch(e){$('myStats').textContent=e.message;}
 }
 
 async function loadMyStats(){
- const {count}=await supabase.from('follows')
-  .select('*',{count:'exact',head:true})
-  .eq('following_id',currentUser.id);
- const {count:following}=await supabase.from('follows')
-  .select('*',{count:'exact',head:true})
-  .eq('follower_id',currentUser.id);
+ const {count}=await supabase.from('follows').select('*',{count:'exact',head:true}).eq('following_id',currentUser.id);
+ const {count:following}=await supabase.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',currentUser.id);
  $('myStats').textContent='অনুসারী: '+(count||0)+' • অনুসরণ: '+(following||0);
 }
 
@@ -272,73 +226,46 @@ window.saveProfile=async function(){
  if(!currentUser)return alert('আগে লগইন করুন');
  const username=$('editName').value.trim();
  if(!username)return alert('নাম লিখুন');
- $('editMsg').textContent='সংরক্ষণ হচ্ছে...';
-
  try{
   let avatar_url=myProfile.avatar_url;
   const file=$('avatarFile').files[0];
   if(file){
-   if(!file.type.startsWith('image/'))throw new Error('ছবির ফাইল নির্বাচন করুন');
    if(file.size>5*1024*1024)throw new Error('ছবি ৫ MB-এর কম হতে হবে');
    const path=currentUser.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
    const {error}=await supabase.storage.from('profile-photos').upload(path,file);
    if(error)throw error;
    avatar_url=supabase.storage.from('profile-photos').getPublicUrl(path).data.publicUrl;
   }
-
-  const {data,error}=await supabase.from('profiles')
-   .update({username,avatar_url})
-   .eq('id',currentUser.id).select().single();
+  const {data,error}=await supabase.from('profiles').update({username,avatar_url}).eq('id',currentUser.id).select().single();
   if(error)throw error;
-  myProfile=data;
-  $('avatarFile').value='';
-  $('editMsg').textContent='প্রোফাইল আপডেট হয়েছে ❤️';
+  myProfile=data;$('editMsg').textContent='প্রোফাইল আপডেট হয়েছে ❤️';
   await loadProfile();
- }catch(e){
-  $('editMsg').textContent='সমস্যা: '+e.message;
- }
+ }catch(e){$('editMsg').textContent=e.message;}
 };
 
 window.logout=async function(){
  const {error}=await supabase.auth.signOut();
- if(error){alert(error.message);return;}
+ if(error)return alert(error.message);
  currentUser=null;myProfile=null;chatUser=null;
- await loadProfile();
- alert('লগআউট হয়েছে');
+ await loadProfile();alert('লগআউট হয়েছে');
 };
 
 async function loadPeople(){
- const list=$('peopleList');
- list.textContent='লোড হচ্ছে...';
- const {data:people,error}=await supabase.from('profiles')
-  .select('id,username,avatar_url')
-  .neq('id',currentUser.id)
-  .limit(50);
+ const list=$('peopleList');list.textContent='লোড হচ্ছে...';
+ const {data:people,error}=await supabase.from('profiles').select('id,username,avatar_url').neq('id',currentUser.id).limit(50);
  if(error){list.textContent=error.message;return;}
- if(!people.length){list.textContent='এখনো অন্য কোনো ব্যবহারকারী নেই।';return;}
-
- const {data:follows}=await supabase.from('follows')
-  .select('following_id').eq('follower_id',currentUser.id);
+ if(!people.length){list.textContent='এখনো ব্যবহারকারী নেই';return;}
+ const {data:follows}=await supabase.from('follows').select('following_id').eq('follower_id',currentUser.id);
  const followed=new Set((follows||[]).map(x=>x.following_id));
  list.innerHTML='';
-
  people.forEach(person=>{
-  const row=document.createElement('div');
-  row.className='userrow';
-  const img=document.createElement('img');
-  img.className='avatar';
-  img.src=person.avatar_url||fallbackAvatar;
-  const info=document.createElement('div');
-  info.className='info';
-  const name=document.createElement('b');
-  name.textContent=person.username;
-  info.append(name);
-  const btn=document.createElement('button');
+  const row=document.createElement('div');row.className='userrow';
+  const img=document.createElement('img');img.className='avatar';img.src=person.avatar_url||fallbackAvatar;
+  const info=document.createElement('div');info.className='info';info.textContent=person.username;
+  const btn=document.createElement('button');btn.className='primary';
   btn.textContent=followed.has(person.id)?'Following':'Follow';
-  btn.style.background=followed.has(person.id)?'#444':'#fe2c55';
   btn.onclick=()=>toggleFollow(person.id,btn);
-  row.append(img,info,btn);
-  list.append(row);
+  row.append(img,info,btn);list.append(row);
  });
 }
 
@@ -346,94 +273,78 @@ async function toggleFollow(id,button){
  if(!currentUser)return;
  button.disabled=true;
  try{
-  const {data,error}=await supabase.from('follows')
-   .select('id').eq('follower_id',currentUser.id)
-   .eq('following_id',id).maybeSingle();
+  const {data,error}=await supabase.from('follows').select('id').eq('follower_id',currentUser.id).eq('following_id',id).maybeSingle();
   if(error)throw error;
   if(data){
-   const result=await supabase.from('follows').delete().eq('id',data.id);
-   if(result.error)throw result.error;
+   const {error:e}=await supabase.from('follows').delete().eq('id',data.id);
+   if(e)throw e;
    button.textContent='Follow';
-   button.style.background='#fe2c55';
   }else{
-   const result=await supabase.from('follows').insert({
-    follower_id:currentUser.id,following_id:id
-   });
-   if(result.error)throw result.error;
+   const {error:e}=await supabase.from('follows').insert({follower_id:currentUser.id,following_id:id});
+   if(e)throw e;
    button.textContent='Following';
-   button.style.background='#444';
   }
   await loadMyStats();
- }catch(e){alert('Follow করা যায়নি: '+e.message);}
- finally{button.disabled=false;}
+ }catch(e){alert(e.message);}
+ button.disabled=false;
 }
 
 async function loadVideos(){
- const feed=$('feed');
- feed.textContent='ভিডিও লোড হচ্ছে...';
- const {data,error}=await supabase.from('videos')
-  .select('id,user_name,video_url').order('id',{ascending:false});
+ const feed=$('feed');feed.innerHTML='ভিডিও লোড হচ্ছে...';
+ const {data,error}=await supabase.from('videos').select('id,user_name,video_url').order('id',{ascending:false});
  if(error){feed.textContent='ভিডিও লোড হয়নি: '+error.message;return;}
  feed.innerHTML='';
- if(!data.length){feed.textContent='এখনো কোনো ভিডিও আপলোড হয়নি।';return;}
-
- data.forEach(v=>{
-  const post=document.createElement('div');
-  post.className='post';
-  post.id='video-'+v.id;
-  const name=document.createElement('b');
-  name.textContent='👑 '+(v.user_name||'Nahid Official');
-  const video=document.createElement('video');
-  video.src=v.video_url;video.controls=true;
-  video.playsInline=true;video.preload='metadata';
-  const actions=document.createElement('div');
-  actions.className='actions';
-  const like=document.createElement('button');
-  like.textContent='❤️ লাইক';
+ if(!data.length){feed.textContent='এখনো কোনো ভিডিও নেই।';return;}
+ for(const v of data){
+  const post=document.createElement('div');post.className='video-post';post.id='video-'+v.id;
+  const video=document.createElement('video');video.src=v.video_url;video.loop=true;video.playsInline=true;video.preload='metadata';
+  video.muted=true;
+  video.onclick=()=>{video.muted=!video.muted;};
+  const info=document.createElement('div');info.className='video-info';
+  const name=document.createElement('b');name.textContent='👑 '+(v.user_name||'Nahid Official');
+  const caption=document.createElement('p');caption.textContent='❤️ Nahid TikTok';
+  info.append(name,caption);
+  const actions=document.createElement('div');actions.className='video-actions';
+  const like=document.createElement('button');like.className='action like-button';
+  const bubble=document.createElement('span');bubble.className='bubble';bubble.textContent='♡';
+  const count=document.createElement('small');count.textContent='0';
+  like.append(bubble,count);
   like.onclick=()=>toggleLike(v.id,like);
-  const comment=document.createElement('button');
-  comment.textContent='💬 কমেন্ট';
+  const comment=document.createElement('button');comment.className='action';comment.innerHTML='💬<small>কমেন্ট</small>';
   comment.onclick=()=>addComment(v.id);
-  const share=document.createElement('button');
-  share.textContent='↗️ শেয়ার';
+  const share=document.createElement('button');share.className='action';share.innerHTML='↗️<small>শেয়ার</small>';
   share.onclick=()=>shareVideo(v.id);
-  const copy=document.createElement('button');
-  copy.textContent='🔗 লিংক কপি';
-  copy.onclick=()=>copyLink(v.id);
-  const comments=document.createElement('div');
-  comments.id='comments-'+v.id;
-  actions.append(like,comment,share,copy);
-  post.append(name,video,actions,comments);
-  feed.append(post);
-  updateLikeCount(v.id,like);
-  loadComments(v.id);
- });
- const target=new URLSearchParams(location.search).get('video');
- if(target)setTimeout(()=> $('video-'+target)?.scrollIntoView(),500);
-}
-
-async function updateLikeCount(id,button){
- const {count,error}=await supabase.from('video_likes')
-  .select('*',{count:'exact',head:true}).eq('video_id',id);
- if(!error)button.textContent='❤️ লাইক ('+(count||0)+')';
-}
-
-async function toggleLike(id,button){
- const {data,error}=await supabase.from('video_likes')
-  .select('id').eq('video_id',id).eq('client_id',getClientId()).maybeSingle();
- if(error){alert(error.message);return;}
- if(data){
-  const r=await supabase.from('video_likes').delete().eq('id',data.id);
-  if(r.error){alert(r.error.message);return;}
- }else{
-  const r=await supabase.from('video_likes').insert({
-   video_id:id,client_id:getClientId()
-  });
-  if(r.error){alert(r.error.message);return;}
+  actions.append(like,comment,share);
+  post.append(video,info,actions);feed.append(post);
+  await updateLikeCount(v.id,like);
+  if(currentUser)await checkLiked(v.id,like);
  }
- updateLikeCount(id,button);
+ const target=new URLSearchParams(location.search).get('video');
+ if(target)setTimeout(()=>$('video-'+target)?.scrollIntoView(),500);
 }
 
+async function checkLiked(id,button){
+ const {data}=await supabase.from('video_likes').select('id').eq('video_id',id).eq('client_id',getClientId()).maybeSingle();
+ if(data)button.classList.add('liked');
+}
+async function updateLikeCount(id,button){
+ const {count,error}=await supabase.from('video_likes').select('*',{count:'exact',head:true}).eq('video_id',id);
+ if(!error)button.querySelector('small').textContent=count||0;
+}
+async function toggleLike(id,button){
+ const {data,error}=await supabase.from('video_likes').select('id').eq('video_id',id).eq('client_id',getClientId()).maybeSingle();
+ if(error)return alert(error.message);
+ if(data){
+  const {error:e}=await supabase.from('video_likes').delete().eq('id',data.id);
+  if(e)return alert(e.message);
+  button.classList.remove('liked');
+ }else{
+  const {error:e}=await supabase.from('video_likes').insert({video_id:id,client_id:getClientId()});
+  if(e)return alert(e.message);
+  button.classList.add('liked');
+ }
+ await updateLikeCount(id,button);
+}
 function getClientId(){
  let id=localStorage.getItem('nahid_client_id');
  if(!id){id=crypto.randomUUID();localStorage.setItem('nahid_client_id',id);}
@@ -442,283 +353,147 @@ function getClientId(){
 
 async function addComment(id){
  const message=prompt('আপনার কমেন্ট লিখুন:');
- if(!message||!message.trim())return;
+ if(!message?.trim())return;
  const {error}=await supabase.from('video_comments').insert({
-  video_id:id,user_name:myProfile?.username||'Nahid User',
-  comment:message.trim()
+  video_id:id,user_name:myProfile?.username||'Nahid User',comment:message.trim()
  });
- if(error){alert(error.message);return;}
- loadComments(id);
-}
-
-async function loadComments(id){
- const box=$('comments-'+id);
- if(!box)return;
- const {data,error}=await supabase.from('video_comments')
-  .select('user_name,comment').eq('video_id',id).order('id',{ascending:false});
- if(error){box.textContent='কমেন্ট লোড হয়নি';return;}
- box.innerHTML='';
- (data||[]).forEach(c=>{
-  const item=document.createElement('div');item.className='comment';
-  const name=document.createElement('b');name.textContent=(c.user_name||'User')+': ';
-  const msg=document.createElement('span');msg.textContent=c.comment;
-  item.append(name,msg);box.append(item);
- });
+ if(error)return alert(error.message);
+ alert('কমেন্ট পাঠানো হয়েছে ❤️');
 }
 
 function videoLink(id){
- const url=new URL(location.href);
- url.search='';url.searchParams.set('video',id);
- return url.toString();
-}
-async function copyLink(id){
- try{await navigator.clipboard.writeText(videoLink(id));alert('লিংক কপি হয়েছে!');}
- catch(e){prompt('লিংক কপি করুন:',videoLink(id));}
+ const url=new URL(location.href);url.search='';url.searchParams.set('video',id);return url.toString();
 }
 async function shareVideo(id){
  const url=videoLink(id);
  if(navigator.share){
   try{await navigator.share({title:'Nahid TikTok',url});}catch(e){}
- }else copyLink(id);
+ }else{
+  try{await navigator.clipboard.writeText(url);alert('লিংক কপি হয়েছে');}
+  catch(e){prompt('লিংক কপি করুন',url);}
+ }
 }
 
-/* Inbox: ব্যবহারকারী খোঁজা */
+/* Inbox */
 window.searchUsers=async function(){
  if(!currentUser)return alert('আগে লগইন করুন');
  const q=$('searchUser').value.trim();
- let query=supabase.from('profiles')
-  .select('id,username').neq('id',currentUser.id).limit(30);
+ let query=supabase.from('profiles').select('id,username').neq('id',currentUser.id).limit(30);
  if(q)query=query.ilike('username','%'+q+'%');
-
  const {data,error}=await query;
- const box=$('userResults');
- box.innerHTML='';
+ const box=$('userResults');box.innerHTML='';
  if(error){box.textContent=error.message;return;}
-
  (data||[]).forEach(u=>{
-  const row=document.createElement('div');
-  row.className='userrow';
-  const name=document.createElement('b');
-  name.textContent=u.username;
-  const btn=document.createElement('button');
-  btn.textContent='মেসেজ করুন';
-  btn.onclick=()=>openChat(u);
-  row.append(name,btn);
-  box.append(row);
+  const row=document.createElement('div');row.className='userrow';
+  const name=document.createElement('b');name.textContent=u.username;
+  const btn=document.createElement('button');btn.className='primary';btn.textContent='মেসেজ করুন';
+  btn.onclick=()=>openChat(u);row.append(name,btn);box.append(row);
  });
 };
-
 async function openChat(user){
- chatUser=user;
- $('chatTitle').textContent='💬 '+user.username;
+ chatUser=user;$('chatTitle').textContent='💬 '+user.username;
  await loadMessages();
 }
-
-/* মেসেজ দেখানো */
 async function loadMessages(){
  if(!chatUser||!currentUser)return;
-
- const filter=
- 'and(sender_id.eq.'+currentUser.id+
- ',receiver_id.eq.'+chatUser.id+
- '),and(sender_id.eq.'+chatUser.id+
- ',receiver_id.eq.'+currentUser.id+')';
-
- const {data,error}=await supabase.from('messages')
-  .select('*').or(filter).order('created_at');
-
+ const filter='and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+chatUser.id+'),and(sender_id.eq.'+chatUser.id+',receiver_id.eq.'+currentUser.id+')';
+ const {data,error}=await supabase.from('messages').select('*').or(filter).order('created_at');
  const area=$('chatArea');
  if(error){area.textContent=error.message;return;}
-
  area.innerHTML='';
  (data||[]).forEach(m=>{
-  const div=document.createElement('div');
-  div.className='chat-message';
-  div.style.color=m.sender_id===currentUser.id?'#25f4ee':'white';
+  const div=document.createElement('div');div.className='chat-message';
   div.style.background=m.sender_id===currentUser.id?'#29293a':'#444';
-
-  if(m.content){
-   const p=document.createElement('p');
-   p.textContent=m.content;
-   div.append(p);
-  }
-
+  if(m.content){const p=document.createElement('p');p.textContent=m.content;div.append(p);}
   if(m.media_url){
    if(m.media_type==='image'){
-    const img=document.createElement('img');
-    img.src=m.media_url;
-    img.style.maxWidth='100%';
-    img.style.borderRadius='8px';
-    div.append(img);
+    const img=document.createElement('img');img.src=m.media_url;img.style.maxWidth='100%';div.append(img);
    }else if(m.media_type==='video'){
-    const v=document.createElement('video');
-    v.src=m.media_url;
-    v.controls=true;
-    v.style.width='100%';
-    div.append(v);
+    const v=document.createElement('video');v.src=m.media_url;v.controls=true;v.style.width='100%';div.append(v);
    }else if(m.media_type==='audio'){
-    const a=document.createElement('audio');
-    a.src=m.media_url;
-    a.controls=true;
-    div.append(a);
+    const a=document.createElement('audio');a.src=m.media_url;a.controls=true;div.append(a);
    }
   }
   area.append(div);
  });
  area.scrollTop=area.scrollHeight;
 }
-
-/* সাধারণ মেসেজ পাঠানো */
 window.sendMessage=async function(){
  if(!currentUser)return alert('আগে লগইন করুন');
- if(!chatUser)return alert('আগে একজনকে নির্বাচন করুন');
- const content=$('messageText').value.trim();
- if(!content)return;
-
- const {error}=await supabase.from('messages').insert({
-  sender_id:currentUser.id,
-  receiver_id:chatUser.id,
-  content:content
- });
-
- if(error){alert(error.message);return;}
- $('messageText').value='';
- await loadMessages();
+ if(!chatUser)return alert('একজন ব্যবহারকারী নির্বাচন করুন');
+ const content=$('messageText').value.trim();if(!content)return;
+ const {error}=await supabase.from('messages').insert({sender_id:currentUser.id,receiver_id:chatUser.id,content});
+ if(error)return alert(error.message);
+ $('messageText').value='';await loadMessages();
 };
-
-/* ছবি ও ভিডিও পাঠানো */
 window.sendMedia=async function(){
- if(!currentUser)return alert('আগে লগইন করুন');
- if(!chatUser)return alert('আগে একজনকে নির্বাচন করুন');
- const file=$('mediaFile').files[0];
- if(!file)return alert('ছবি বা ভিডিও নির্বাচন করুন');
-
- const type=file.type.startsWith('image/')?'image':
-  file.type.startsWith('video/')?'video':'';
-
- if(!type)return alert('ছবি অথবা ভিডিও নির্বাচন করুন');
-
- const path=currentUser.id+'/'+Date.now()+'_'
-  +file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-
- const {error}=await supabase.storage.from('inbox-media')
-  .upload(path,file);
-
- if(error){alert(error.message);return;}
-
- const url=supabase.storage.from('inbox-media')
-  .getPublicUrl(path).data.publicUrl;
-
- const {error:e}=await supabase.from('messages').insert({
-  sender_id:currentUser.id,
-  receiver_id:chatUser.id,
-  content:'',
-  media_url:url,
-  media_type:type,
-  file_name:file.name
- });
-
- if(e){alert(e.message);return;}
- $('mediaFile').value='';
- await loadMessages();
+ if(!currentUser||!chatUser)return alert('আগে একজন ব্যবহারকারী নির্বাচন করুন');
+ const file=$('mediaFile').files[0];if(!file)return alert('ফাইল নির্বাচন করুন');
+ const type=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':'';
+ if(!type)return alert('ছবি বা ভিডিও নির্বাচন করুন');
+ const path=currentUser.id+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const {error}=await supabase.storage.from('inbox-media').upload(path,file);
+ if(error)return alert(error.message);
+ const url=supabase.storage.from('inbox-media').getPublicUrl(path).data.publicUrl;
+ const {error:e}=await supabase.from('messages').insert({sender_id:currentUser.id,receiver_id:chatUser.id,content:'',media_url:url,media_type:type,file_name:file.name});
+ if(e)return alert(e.message);
+ $('mediaFile').value='';await loadMessages();
 };
-
-/* ভয়েস রেকর্ড ও পাঠানো */
 window.recordVoice=async function(){
- if(!currentUser)return alert('আগে লগইন করুন');
- if(!chatUser)return alert('আগে একজনকে নির্বাচন করুন');
-
- if(recorder&&recorder.state==='recording'){
-  recorder.stop();
-  $('recordBtn').textContent='🎙️ ভয়েস রেকর্ড';
-  return;
- }
-
+ if(!currentUser||!chatUser)return alert('আগে একজন ব্যবহারকারী নির্বাচন করুন');
+ if(recorder&&recorder.state==='recording'){recorder.stop();$('recordBtn').textContent='🎙️ ভয়েস রেকর্ড';return;}
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  audioChunks=[];
-  recorder=new MediaRecorder(stream);
-
+  audioChunks=[];recorder=new MediaRecorder(stream);
   recorder.ondataavailable=e=>audioChunks.push(e.data);
-
   recorder.onstop=async()=>{
    const blob=new Blob(audioChunks,{type:'audio/webm'});
    stream.getTracks().forEach(t=>t.stop());
-
    const path=currentUser.id+'/'+Date.now()+'.webm';
-   const {error}=await supabase.storage.from('inbox-media')
-    .upload(path,blob,{contentType:'audio/webm'});
-
+   const {error}=await supabase.storage.from('inbox-media').upload(path,blob,{contentType:'audio/webm'});
    if(error){$('voiceMsg').textContent=error.message;return;}
-
-   const url=supabase.storage.from('inbox-media')
-    .getPublicUrl(path).data.publicUrl;
-
-   const {error:e}=await supabase.from('messages').insert({
-    sender_id:currentUser.id,
-    receiver_id:chatUser.id,
-    content:'',
-    media_url:url,
-    media_type:'audio',
-    file_name:'voice.webm'
-   });
-
-   $('voiceMsg').textContent=e?'সমস্যা: '+e.message:'ভয়েস পাঠানো হয়েছে ❤️';
-   await loadMessages();
+   const url=supabase.storage.from('inbox-media').getPublicUrl(path).data.publicUrl;
+   const {error:e}=await supabase.from('messages').insert({sender_id:currentUser.id,receiver_id:chatUser.id,content:'',media_url:url,media_type:'audio',file_name:'voice.webm'});
+   $('voiceMsg').textContent=e?e.message:'ভয়েস পাঠানো হয়েছে ❤️';await loadMessages();
   };
-
-  recorder.start();
-  $('recordBtn').textContent='⏹️ রেকর্ড বন্ধ করুন';
-  $('voiceMsg').textContent='রেকর্ড হচ্ছে...';
-
- }catch(e){
-  alert('মাইক্রোফোন ব্যবহারের অনুমতি দিন');
- }
+  recorder.start();$('recordBtn').textContent='⏹️ রেকর্ড বন্ধ';$('voiceMsg').textContent='রেকর্ড হচ্ছে...';
+ }catch(e){alert('মাইক্রোফোনের অনুমতি দিন');}
 };
-
-/* প্রতি ৫ সেকেন্ডে নতুন মেসেজ দেখা */
-setInterval(()=>{
- if(chatUser&&currentUser&&
-  !$('inbox').classList.contains('hidden')){
-  loadMessages();
- }
-},5000);
 
 /* ভিডিও আপলোড */
 window.uploadVideo=async function(){
  if(!currentUser)return alert('আগে লগইন করুন');
  const file=$('videoFile').files[0];
- if(!file)return alert('আগে ভিডিও নির্বাচন করুন');
+ if(!file)return alert('ভিডিও নির্বাচন করুন');
  if(!file.type.startsWith('video/'))return alert('ভিডিও ফাইল দিন');
  if(file.size>50*1024*1024)return alert('ভিডিও ৫০ MB-এর কম হতে হবে');
-
- const button=$('uploadBtn');
- button.disabled=true;button.textContent='আপলোড হচ্ছে...';
+ const btn=$('uploadBtn');btn.disabled=true;btn.textContent='আপলোড হচ্ছে...';
  try{
+  await ensureProfile();
   const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
   const {error:upError}=await supabase.storage.from('videos').upload(path,file);
   if(upError)throw upError;
   const url=supabase.storage.from('videos').getPublicUrl(path).data.publicUrl;
-  const {error}=await supabase.from('videos').insert({
-   user_name:myProfile?.username||'Nahid Official',video_url:url
-  });
+  const {error}=await supabase.from('videos').insert({user_name:myProfile?.username||'Nahid Official',video_url:url});
   if(error)throw error;
-  $('videoFile').value='';
-  $('uploadMsg').textContent='ভিডিও আপলোড হয়েছে ❤️';
+  $('videoFile').value='';$('uploadMsg').textContent='ভিডিও আপলোড হয়েছে ❤️';
   show('home');await loadVideos();
  }catch(e){alert('আপলোড হয়নি: '+e.message);}
- finally{button.disabled=false;button.textContent='ভিডিও পোস্ট করুন';}
+ finally{btn.disabled=false;btn.textContent='ভিডিও পোস্ট করুন';}
 };
 
 supabase.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
  setTimeout(()=>loadProfile(),0);
 });
-
 const {data:sessionData}=await supabase.auth.getSession();
 currentUser=sessionData.session?.user||null;
 await loadProfile();
 await loadVideos();
+
+setInterval(()=>{
+ if(chatUser&&currentUser&&!$('inbox').classList.contains('hidden'))loadMessages();
+},5000);
 </script>
 </body>
-</html>
+ </html>
