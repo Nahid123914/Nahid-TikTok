@@ -1,0 +1,19 @@
+{
+  "name": "Nahid TikTok",
+  "short_name": "Nahid TikTok",
+  "description": "Nahid TikTok - Short Video Sharing App",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080810",
+  "theme_color": "#11111d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
