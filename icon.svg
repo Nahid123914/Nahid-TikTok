@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="90" fill="#080810"/>
+  <path d="M130 325 V110 L382 325 V110"
+        fill="none" stroke="#25F4EE" stroke-width="48"
+        stroke-linecap="round" stroke-linejoin="round"
+        transform="translate(-7 5)"/>
+  <path d="M130 325 V110 L382 325 V110"
+        fill="none" stroke="#FE2C55" stroke-width="48"
+        stroke-linecap="round" stroke-linejoin="round"
+        transform="translate(7 -5)"/>
+  <path d="M130 325 V110 L382 325 V110"
+        fill="none" stroke="white" stroke-width="32"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M270 155 V270 C270 302 244 320 218 310
+           C192 300 192 268 214 254
+           C230 244 246 249 257 258 V155
+           C282 185 302 195 328 198 V230
+           C305 228 285 218 270 200 Z"
+        fill="#25F4EE" transform="translate(-5 4)"/>
+  <path d="M270 155 V270 C270 302 244 320 218 310
+           C192 300 192 268 214 254
+           C230 244 246 249 257 258 V155
+           C282 185 302 195 328 198 V230
+           C305 228 285 218 270 200 Z"
+        fill="#FE2C55" transform="translate(5 -4)"/>
+  <path d="M270 155 V270 C270 302 244 320 218 310
+           C192 300 192 268 214 254
+           C230 244 246 249 257 258 V155
+           C282 185 302 195 328 198 V230
+           C305 228 285 218 270 200 Z"
+        fill="white"/>
+  <text x="256" y="400" text-anchor="middle"
+        font-size="37" font-weight="bold" fill="white">NAHID</text>
+  <text x="256" y="445" text-anchor="middle"
+        font-size="29" font-weight="bold" fill="#FE2C55">TIKTOK</text>
+</svg>
