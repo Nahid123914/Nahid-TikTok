@@ -27,9 +27,12 @@ nav button{background:transparent}
 .userrow .avatar{width:48px;height:48px}
 .userrow .info{flex:1;min-width:0}
 .msg{padding:10px;color:#25f4ee;font-size:14px}
+.chat-message{padding:10px;margin:8px 0;border-radius:10px;overflow-wrap:anywhere}
+#chatArea{height:350px;overflow:auto;background:#080810;padding:10px;border-radius:10px}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">👑 NAHID TIKTOK ▶</div>
  <div>Create • Watch • Share ❤️</div>
@@ -91,12 +94,38 @@ nav button{background:transparent}
   <div id="peopleList">লোড হচ্ছে...</div>
  </div>
 </section>
+
+<!-- নতুন Inbox -->
+<section id="inbox" class="hidden">
+ <div class="panel">
+  <h2>💬 Nahid Inbox</h2>
+  <input id="searchUser" placeholder="ইউজারের নাম খুঁজুন">
+  <button onclick="searchUsers()">খুঁজুন</button>
+  <div id="userResults"></div>
+ </div>
+
+ <div class="panel">
+  <h3 id="chatTitle">একজন ব্যবহারকারী নির্বাচন করুন</h3>
+  <div id="chatArea"></div>
+
+  <input id="messageText" placeholder="মেসেজ লিখুন">
+  <button onclick="sendMessage()">📨 পাঠান</button>
+
+  <p>ছবি বা ভিডিও পাঠান</p>
+  <input id="mediaFile" type="file" accept="image/*,video/*">
+  <button onclick="sendMedia()">📎 ফাইল পাঠান</button>
+
+  <button id="recordBtn" onclick="recordVoice()">🎙️ ভয়েস রেকর্ড</button>
+  <p id="voiceMsg" class="msg"></p>
+ </div>
+</section>
 </main>
 
 <nav>
  <button onclick="show('home')">🏠 Home</button>
  <button onclick="show('upload')">➕ Upload</button>
  <button onclick="show('profile')">👤 Profile</button>
+ <button onclick="show('inbox')">💬 Inbox</button>
 </nav>
 
 <script type="module">
@@ -112,14 +141,19 @@ let currentUser=null;
 let myProfile=null;
 let authMode='login';
 
+let chatUser=null;
+let recorder=null;
+let audioChunks=[];
+
 const $=id=>document.getElementById(id);
 const fallbackAvatar='https://placehold.co/100x100/29293a/ffffff?text=User';
 
 window.show=function(page){
- ['home','upload','profile'].forEach(id=>{
+ ['home','upload','profile','inbox'].forEach(id=>{
   $(id).classList.toggle('hidden',id!==page);
  });
- if(page==='profile') loadProfile();
+ if(page==='profile')loadProfile();
+ if(page==='inbox')searchUsers();
 };
 
 window.showAuth=function(mode){
@@ -268,7 +302,7 @@ window.saveProfile=async function(){
 window.logout=async function(){
  const {error}=await supabase.auth.signOut();
  if(error){alert(error.message);return;}
- currentUser=null;myProfile=null;
+ currentUser=null;myProfile=null;chatUser=null;
  await loadProfile();
  alert('লগআউট হয়েছে');
 };
@@ -448,7 +482,211 @@ async function shareVideo(id){
  }else copyLink(id);
 }
 
+/* Inbox: ব্যবহারকারী খোঁজা */
+window.searchUsers=async function(){
+ if(!currentUser)return alert('আগে লগইন করুন');
+ const q=$('searchUser').value.trim();
+ let query=supabase.from('profiles')
+  .select('id,username').neq('id',currentUser.id).limit(30);
+ if(q)query=query.ilike('username','%'+q+'%');
+
+ const {data,error}=await query;
+ const box=$('userResults');
+ box.innerHTML='';
+ if(error){box.textContent=error.message;return;}
+
+ (data||[]).forEach(u=>{
+  const row=document.createElement('div');
+  row.className='userrow';
+  const name=document.createElement('b');
+  name.textContent=u.username;
+  const btn=document.createElement('button');
+  btn.textContent='মেসেজ করুন';
+  btn.onclick=()=>openChat(u);
+  row.append(name,btn);
+  box.append(row);
+ });
+};
+
+async function openChat(user){
+ chatUser=user;
+ $('chatTitle').textContent='💬 '+user.username;
+ await loadMessages();
+}
+
+/* মেসেজ দেখানো */
+async function loadMessages(){
+ if(!chatUser||!currentUser)return;
+
+ const filter=
+ 'and(sender_id.eq.'+currentUser.id+
+ ',receiver_id.eq.'+chatUser.id+
+ '),and(sender_id.eq.'+chatUser.id+
+ ',receiver_id.eq.'+currentUser.id+')';
+
+ const {data,error}=await supabase.from('messages')
+  .select('*').or(filter).order('created_at');
+
+ const area=$('chatArea');
+ if(error){area.textContent=error.message;return;}
+
+ area.innerHTML='';
+ (data||[]).forEach(m=>{
+  const div=document.createElement('div');
+  div.className='chat-message';
+  div.style.color=m.sender_id===currentUser.id?'#25f4ee':'white';
+  div.style.background=m.sender_id===currentUser.id?'#29293a':'#444';
+
+  if(m.content){
+   const p=document.createElement('p');
+   p.textContent=m.content;
+   div.append(p);
+  }
+
+  if(m.media_url){
+   if(m.media_type==='image'){
+    const img=document.createElement('img');
+    img.src=m.media_url;
+    img.style.maxWidth='100%';
+    img.style.borderRadius='8px';
+    div.append(img);
+   }else if(m.media_type==='video'){
+    const v=document.createElement('video');
+    v.src=m.media_url;
+    v.controls=true;
+    v.style.width='100%';
+    div.append(v);
+   }else if(m.media_type==='audio'){
+    const a=document.createElement('audio');
+    a.src=m.media_url;
+    a.controls=true;
+    div.append(a);
+   }
+  }
+  area.append(div);
+ });
+ area.scrollTop=area.scrollHeight;
+}
+
+/* সাধারণ মেসেজ পাঠানো */
+window.sendMessage=async function(){
+ if(!currentUser)return alert('আগে লগইন করুন');
+ if(!chatUser)return alert('আগে একজনকে নির্বাচন করুন');
+ const content=$('messageText').value.trim();
+ if(!content)return;
+
+ const {error}=await supabase.from('messages').insert({
+  sender_id:currentUser.id,
+  receiver_id:chatUser.id,
+  content:content
+ });
+
+ if(error){alert(error.message);return;}
+ $('messageText').value='';
+ await loadMessages();
+};
+
+/* ছবি ও ভিডিও পাঠানো */
+window.sendMedia=async function(){
+ if(!currentUser)return alert('আগে লগইন করুন');
+ if(!chatUser)return alert('আগে একজনকে নির্বাচন করুন');
+ const file=$('mediaFile').files[0];
+ if(!file)return alert('ছবি বা ভিডিও নির্বাচন করুন');
+
+ const type=file.type.startsWith('image/')?'image':
+  file.type.startsWith('video/')?'video':'';
+
+ if(!type)return alert('ছবি অথবা ভিডিও নির্বাচন করুন');
+
+ const path=currentUser.id+'/'+Date.now()+'_'
+  +file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+
+ const {error}=await supabase.storage.from('inbox-media')
+  .upload(path,file);
+
+ if(error){alert(error.message);return;}
+
+ const url=supabase.storage.from('inbox-media')
+  .getPublicUrl(path).data.publicUrl;
+
+ const {error:e}=await supabase.from('messages').insert({
+  sender_id:currentUser.id,
+  receiver_id:chatUser.id,
+  content:'',
+  media_url:url,
+  media_type:type,
+  file_name:file.name
+ });
+
+ if(e){alert(e.message);return;}
+ $('mediaFile').value='';
+ await loadMessages();
+};
+
+/* ভয়েস রেকর্ড ও পাঠানো */
+window.recordVoice=async function(){
+ if(!currentUser)return alert('আগে লগইন করুন');
+ if(!chatUser)return alert('আগে একজনকে নির্বাচন করুন');
+
+ if(recorder&&recorder.state==='recording'){
+  recorder.stop();
+  $('recordBtn').textContent='🎙️ ভয়েস রেকর্ড';
+  return;
+ }
+
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  audioChunks=[];
+  recorder=new MediaRecorder(stream);
+
+  recorder.ondataavailable=e=>audioChunks.push(e.data);
+
+  recorder.onstop=async()=>{
+   const blob=new Blob(audioChunks,{type:'audio/webm'});
+   stream.getTracks().forEach(t=>t.stop());
+
+   const path=currentUser.id+'/'+Date.now()+'.webm';
+   const {error}=await supabase.storage.from('inbox-media')
+    .upload(path,blob,{contentType:'audio/webm'});
+
+   if(error){$('voiceMsg').textContent=error.message;return;}
+
+   const url=supabase.storage.from('inbox-media')
+    .getPublicUrl(path).data.publicUrl;
+
+   const {error:e}=await supabase.from('messages').insert({
+    sender_id:currentUser.id,
+    receiver_id:chatUser.id,
+    content:'',
+    media_url:url,
+    media_type:'audio',
+    file_name:'voice.webm'
+   });
+
+   $('voiceMsg').textContent=e?'সমস্যা: '+e.message:'ভয়েস পাঠানো হয়েছে ❤️';
+   await loadMessages();
+  };
+
+  recorder.start();
+  $('recordBtn').textContent='⏹️ রেকর্ড বন্ধ করুন';
+  $('voiceMsg').textContent='রেকর্ড হচ্ছে...';
+
+ }catch(e){
+  alert('মাইক্রোফোন ব্যবহারের অনুমতি দিন');
+ }
+};
+
+/* প্রতি ৫ সেকেন্ডে নতুন মেসেজ দেখা */
+setInterval(()=>{
+ if(chatUser&&currentUser&&
+  !$('inbox').classList.contains('hidden')){
+  loadMessages();
+ }
+},5000);
+
+/* ভিডিও আপলোড */
 window.uploadVideo=async function(){
+ if(!currentUser)return alert('আগে লগইন করুন');
  const file=$('videoFile').files[0];
  if(!file)return alert('আগে ভিডিও নির্বাচন করুন');
  if(!file.type.startsWith('video/'))return alert('ভিডিও ফাইল দিন');
@@ -483,4 +721,4 @@ await loadProfile();
 await loadVideos();
 </script>
 </body>
-</html>
+ </html>
